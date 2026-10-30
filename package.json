@@ -1,0 +1,14 @@
+{
+  "name": "confeitaria-cristiane-fernandes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site da confeitaria com servidor local em Node.js e Express",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
