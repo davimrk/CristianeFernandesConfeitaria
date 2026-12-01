@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Confeitaria Cristiane Fernandes: doces artesanais feitos com carinho para momentos especiais.">
+  <title>Contato | Cristiane Fernandes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=DM+Sans:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Cristiane Fernandes - Página inicial">
+        <img src="imagens/logo.png" alt="Logotipo da Confeitaria Cristiane Fernandes">
+        <span class="brand-copy">
+          <strong>Cristiane Fernandes</strong>
+          <small>CONFEITARIA</small>   
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="index.html">Início</a>
+        <a href="sobre.html">Sobre</a>
+        <a href="contato.html" aria-current="page">Contato</a>
+        <a href="catalogo.html">Catálogo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero contact-hero">
+      <div class="container hero-content">
+        <span class="eyebrow">CONFEITARIA CRISTIANE FERNANDES</span>
+        <h1>Vamos <em>conversar?</em></h1>
+        <p>Conte sua ideia! Será um prazer fazer parte dos seus momentos especiais.</p>
+      </div>
+    </section>
+
+    <section class="section contact-section">
+      <div class="container contact-layout">
+        <div class="contact-intro">
+          <span class="eyebrow">ESTAMOS AQUI PARA VOCÊ</span>
+          <h2>Entre em contato</h2>
+          <p>Está planejando uma comemoração ou quer conhecer melhor nossas criações? Escreva sua mensagem.</p>
+
+          <div class="contact-note">
+            <strong>Como funciona</strong>
+            <p>1. Preencha seu nome, telefone, e-mail e mensagem.<br>
+               2. Clique em "Copiar mensagem".<br>
+               3. Clique em "Enviar pelo WhatsApp" e cole a mensagem na conversa.</p>
+          </div>
+        </div>
+
+        <form class="contact-form" id="form-contato">
+          <div class="field">
+            <label for="nome">Seu nome</label>
+            <input id="nome" type="text" maxlength="80" placeholder="Digite seu nome" required>
+          </div>
+
+          <div class="field">
+            <label for="telefone">Telefone</label>
+            <input id="telefone" type="tel" placeholder="(00) 00000-0000" required>
+          </div>
+
+          <div class="field">
+            <label for="email">E-mail</label>
+            <input id="email" type="email" placeholder="Digite seu e-mail" required>
+          </div>
+
+          <div class="field">
+            <label for="mensagem">Sua mensagem</label>
+            <textarea id="mensagem" rows="5" placeholder="Conte-nos como podemos ajudar..." required></textarea>
+          </div>
+
+          <div class="contact-buttons">
+            <button type="button" class="button" id="CopiarMensagem">Copiar mensagem ♡</button>
+            <a class="button" href="https://wa.me/5535998084445" target="_blank" rel="noopener">Enviar pelo WhatsApp ↗</a>
+          </div>
+
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div>
+        <span class="footer-brand">Cristiane Fernandes</span>
+        <p>CONFEITARIA</p>
+        <p>Feito com amor, pensado para você. </p>
+      </div>
+
+      <div class="footer-links">
+        <strong>Explore</strong>
+        <a href="index.html">Nossos doces</a>
+        <a href="sobre.html">Nossa história</a>
+        <a href="contato.html">Entre em contato</a>
+      </div>
+    </div>
+
+    <div class="container copyright">
+      © 2026 Confeitaria Cristiane Fernandes. Todos os direitos reservados.
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
