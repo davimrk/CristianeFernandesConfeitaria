@@ -443,3 +443,12 @@
     font-size: 11px;
   }
 }
+
+/* Produtos cadastrados no painel administrativo */
+.produtos-dinamicos { background: var(--suave, #fffaf6); }
+.grade-produtos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
+.produto-catalogo { overflow: hidden; padding: 16px; border: 1px solid var(--borda, #ead9cb); border-radius: 14px; background: #fff; }
+.produto-catalogo img { width: 100%; height: 210px; margin-bottom: 14px; border-radius: 9px; object-fit: cover; }
+.produto-catalogo h3 { margin-bottom: 7px; color: var(--texto, #59402f); }
+.produto-catalogo p { min-height: 42px; margin-bottom: 12px; color: var(--muted, #927d6d); font-size: 14px; }
+.produto-catalogo strong { color: var(--terracota, #e98762); }
