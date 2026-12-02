@@ -1,90 +1,59 @@
 "use strict";
 
-(() => {
-  const d = window.CARDAPIO;
-  if (!d) return;
+const dados = window.CARDAPIO;
+const $ = (id) => document.getElementById(id);
+const moeda = (valor) => Number(valor).toLocaleString("pt-BR", {
+  style: "currency",
+  currency: "BRL"
+});
 
-  const $ = (id) => document.getElementById(id);
-  const dinheiro = (valor) => valor.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
+function preencherSelect(id, itens, rotulo = (item) => item) {
+  $(id).replaceChildren(...itens.map((item, indice) => {
+    const opcao = document.createElement("option");
+    opcao.value = indice;
+    opcao.textContent = rotulo(item);
+    return opcao;
+  }));
+}
 
-  const criar = (tag, texto, classe) => {
-    const elemento = document.createElement(tag);
-    if (texto !== undefined) elemento.textContent = texto;
-    if (classe) elemento.className = classe;
-    return elemento;
-  };
+function preencherChecks(id, itens, prefixo) {
+  $(id).replaceChildren(...itens.map((item, indice) => {
+    const label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.id = `${prefixo}-${indice}`;
+    check.value = item;
+    label.append(check, document.createTextNode(item));
+    return label;
+  }));
+}
 
-  const preencherSelect = (id, valores, rotulo = (valor) => valor) => {
-    const select = $(id);
-    select.replaceChildren(...valores.map((valor, indice) => {
-      const option = criar("option", rotulo(valor));
-      option.value = String(indice);
-      return option;
-    }));
-  };
+function marcados(id) {
+  return [...$(id).querySelectorAll("input:checked")].map((item) => item.value);
+}
 
-  const preencherChecks = (id, valores, prefixo) => {
-    const area = $(id);
-    valores.forEach((nome, indice) => {
-      const label = criar("label");
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.value = nome;
-      input.id = `${prefixo}-${indice}`;
-      label.append(input, document.createTextNode(nome));
-      area.append(label);
-    });
-  };
+if (dados) {
+  preencherChecks("selecionar-recheios", dados.recheios, "recheio");
+  preencherChecks("selecionar-adicionais", [...dados.adicionaisInclusos, ...dados.adicionaisCobrados], "adicional");
+  preencherChecks("selecionar-opcionais", dados.salgadoOpcionais, "opcional");
+  preencherSelect("cobertura-doce", [...dados.coberturasInclusas, ...dados.coberturasCobradas]);
+  preencherSelect("cobertura-salgado", dados.salgadoCoberturas);
+  preencherSelect("tamanho-salgado", dados.salgado, (item) => `${item.tamanho} — ${item.fatias} fatias`);
 
-  const marcados = (id) => Array.from(
-    $(id).querySelectorAll("input:checked"),
-    (input) => input.value,
-  );
-
-  preencherChecks("selecionar-recheios", d.recheios, "recheio");
-  preencherChecks(
-    "selecionar-adicionais",
-    [...d.adicionaisInclusos, ...d.adicionaisCobrados],
-    "adicional",
-  );
-  preencherChecks("selecionar-opcionais", d.salgadoOpcionais, "opcional");
-
-  preencherSelect("cobertura-doce", [
-    ...d.coberturasInclusas,
-    ...d.coberturasCobradas,
-  ]);
-  preencherSelect("cobertura-salgado", d.salgadoCoberturas);
-  preencherSelect(
-    "tamanho-salgado",
-    d.salgado,
-    (bolo) => `${bolo.tamanho} — ${bolo.fatias} fatias`,
-  );
-
-  const atualizarTamanhos = () => {
+  function atualizarTamanhos() {
     const formato = $("formato").value;
-    preencherSelect(
-      "tamanho-doce",
-      d.doce[formato],
-      (bolo) => `${bolo.tamanho} — ${bolo.fatias} fatias`,
-    );
-  };
+    preencherSelect("tamanho-doce", dados.doce[formato], (item) => `${item.tamanho} — ${item.fatias} fatias`);
+  }
 
-  const montar = () => {
-    const tipo = $("tipo").value;
+  function montarBolo() {
     const quantidade = Number($("quantidade").value);
+    if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 99) return null;
 
-    if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 99) {
-      return null;
-    }
+    const observacao = $("observacoes").value.trim();
 
-    const observacoes = $("observacoes").value.trim();
-
-    if (tipo === "salgado") {
-      const base = d.salgado[Number($("tamanho-salgado").value)];
-      const cobertura = d.salgadoCoberturas[Number($("cobertura-salgado").value)];
+    if ($("tipo").value === "salgado") {
+      const base = dados.salgado[Number($("tamanho-salgado").value)];
+      const cobertura = $("cobertura-salgado").value;
       const opcionais = marcados("selecionar-opcionais");
 
       return {
@@ -92,131 +61,135 @@
         detalhes: [
           `Cobertura: ${cobertura}`,
           ...(opcionais.length ? [`Opcionais: ${opcionais.join(", ")}`] : []),
-          ...(observacoes ? [`Obs.: ${observacoes}`] : []),
+          ...(observacao ? [`Obs.: ${observacao}`] : [])
         ],
         quantidade,
         unitario: base.preco,
-        consulta: false,
+        consulta: false
       };
     }
 
     const formato = $("formato").value;
     const massa = $("massa").value;
-    const base = d.doce[formato][Number($("tamanho-doce").value)];
+    const base = dados.doce[formato][Number($("tamanho-doce").value)];
     const recheios = marcados("selecionar-recheios");
     const adicionais = marcados("selecionar-adicionais");
-    const cobertura = [...d.coberturasInclusas, ...d.coberturasCobradas][
-      Number($("cobertura-doce").value)
-    ];
-    const comTopper = $("topper").checked;
+    const coberturas = [...dados.coberturasInclusas, ...dados.coberturasCobradas];
+    const cobertura = coberturas[Number($("cobertura-doce").value)];
+    const topper = $("topper").checked;
     const semLactose = $("sem-lactose").checked;
 
-    const adicionaisCobrados = adicionais.filter((valor) => {
-      const chocolateIncluso = valor.startsWith("Pedaços de chocolate") && base.fatias <= 20;
-      return d.adicionaisCobrados.includes(valor) && !chocolateIncluso;
-    });
-
-    const coberturaCobrada = d.coberturasCobradas.includes(cobertura);
-    const consulta = coberturaCobrada || adicionaisCobrados.length > 0;
-    const precoBase = base[massa] * (semLactose ? 1 + d.adicionalSemLactose : 1);
-    const precoUnitario = precoBase + (comTopper ? d.topper : 0);
+    const adicionaisSobConsulta = adicionais.filter((item) =>
+      dados.adicionaisCobrados.includes(item) &&
+      !(item.startsWith("Pedaços de chocolate") && base.fatias <= 20)
+    );
+    const coberturaSobConsulta = dados.coberturasCobradas.includes(cobertura);
+    const precoBase = base[massa] * (semLactose ? 1 + dados.adicionalSemLactose : 1);
 
     return {
       descricao: `Bolo doce ${formato} • ${base.tamanho} • ${base.fatias} fatias • massa ${massa}`,
       detalhes: [
         `Recheios: ${recheios.length ? recheios.join(", ") : "a combinar"}`,
-        `Cobertura: ${cobertura}${coberturaCobrada ? " (sob consulta)" : ""}`,
-        ...(adicionais.length ? [
-          `Adicionais: ${adicionais.join(", ")}${adicionaisCobrados.length ? " (há valores sob consulta)" : ""}`,
-        ] : []),
+        `Cobertura: ${cobertura}${coberturaSobConsulta ? " (sob consulta)" : ""}`,
+        ...(adicionais.length ? [`Adicionais: ${adicionais.join(", ")}${adicionaisSobConsulta.length ? " (sob consulta)" : ""}`] : []),
         ...(semLactose ? ["Sem lactose (+35%)"] : []),
-        ...(comTopper ? ["Topper / papel de arroz (+ R$ 10,00)"] : []),
-        ...(observacoes ? [`Obs.: ${observacoes}`] : []),
+        ...(topper ? ["Topper / papel de arroz (+ R$ 10,00)"] : []),
+        ...(observacao ? [`Obs.: ${observacao}`] : [])
       ],
       quantidade,
-      unitario: precoUnitario,
-      consulta,
+      unitario: precoBase + (topper ? dados.topper : 0),
+      consulta: coberturaSobConsulta || adicionaisSobConsulta.length > 0
     };
-  };
+  }
 
-  const atualizarResumo = () => {
-    const item = montar();
-    if (!item) {
-      $("resumo-descricao").textContent = "Informe uma quantidade de 1 a 99.";
-      $("resumo-valor").textContent = "—";
-      $("resumo-consulta").hidden = true;
-      return;
-    }
-
-    $("resumo-descricao").textContent = `${item.descricao} • ${item.quantidade} unidade(s)`;
-    $("resumo-valor").textContent = dinheiro(item.unitario * item.quantidade);
-    $("resumo-consulta").hidden = !item.consulta;
-  };
+  function atualizarResumo() {
+    const item = montarBolo();
+    $("resumo-descricao").textContent = item
+      ? `${item.descricao} • ${item.quantidade} unidade(s)`
+      : "Informe uma quantidade de 1 a 99.";
+    $("resumo-valor").textContent = item ? moeda(item.unitario * item.quantidade) : "—";
+    $("resumo-consulta").hidden = !item || !item.consulta;
+  }
 
   const carrinho = [];
 
-  const renderizarCarrinho = () => {
+  function renderizarCarrinho() {
     const area = $("itens-carrinho");
     area.replaceChildren();
 
     if (!carrinho.length) {
-      area.append(criar("p", "Nenhum bolo adicionado ainda.", "carrinho-vazio"));
+      const vazio = document.createElement("p");
+      vazio.className = "carrinho-vazio";
+      vazio.textContent = "Nenhum bolo adicionado ainda.";
+      area.append(vazio);
     }
 
     carrinho.forEach((item, indice) => {
-      const artigo = criar("article", undefined, "item-carrinho");
-      artigo.append(criar("h4", `${item.quantidade}× ${item.descricao}`));
-      item.detalhes.forEach((detalhe) => artigo.append(criar("p", detalhe)));
+      const artigo = document.createElement("article");
+      artigo.className = "item-carrinho";
+
+      const titulo = document.createElement("h4");
+      titulo.textContent = `${item.quantidade}× ${item.descricao}`;
+      artigo.append(titulo);
+
+      item.detalhes.forEach((texto) => {
+        const paragrafo = document.createElement("p");
+        paragrafo.textContent = texto;
+        artigo.append(paragrafo);
+      });
 
       if (item.consulta) {
-        artigo.append(criar("p", "Há opções com valores sob consulta."));
+        const aviso = document.createElement("p");
+        aviso.textContent = "Há opções com valores sob consulta.";
+        artigo.append(aviso);
       }
 
-      const rodape = criar("div", undefined, "rodape-item");
-      rodape.append(criar("strong", dinheiro(item.unitario * item.quantidade)));
+      const rodape = document.createElement("div");
+      rodape.className = "rodape-item";
 
-      const botao = criar("button", "Remover", "botao-texto");
-      botao.type = "button";
-      botao.addEventListener("click", () => {
+      const valor = document.createElement("strong");
+      valor.textContent = moeda(item.unitario * item.quantidade);
+
+      const remover = document.createElement("button");
+      remover.type = "button";
+      remover.className = "botao-texto";
+      remover.textContent = "Remover";
+      remover.addEventListener("click", () => {
         carrinho.splice(indice, 1);
         renderizarCarrinho();
       });
 
-      rodape.append(botao);
+      rodape.append(valor, remover);
       artigo.append(rodape);
       area.append(artigo);
     });
 
-    const total = carrinho.reduce(
-      (acumulador, item) => acumulador + item.unitario * item.quantidade,
-      0,
+    $("total-carrinho").textContent = moeda(
+      carrinho.reduce((total, item) => total + item.unitario * item.quantidade, 0)
     );
-
-    $("total-carrinho").textContent = dinheiro(total);
     $("carrinho-consulta").hidden = !carrinho.some((item) => item.consulta);
-  };
+  }
 
-  const atualizarTipo = () => {
+  function atualizarTipo() {
     const doce = $("tipo").value === "doce";
     $("campos-doce").hidden = !doce;
-    $("campos-salgado").hidden = doce;
     $("opcoes-doces").hidden = !doce;
+    $("campos-salgado").hidden = doce;
     $("opcoes-salgadas").hidden = doce;
     atualizarResumo();
-  };
+  }
 
   $("formato").addEventListener("change", () => {
     atualizarTamanhos();
     atualizarResumo();
   });
-
   $("tipo").addEventListener("change", atualizarTipo);
   $("form-pedido").addEventListener("input", atualizarResumo);
   $("form-pedido").addEventListener("change", atualizarResumo);
 
-  $("form-pedido").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const item = montar();
+  $("form-pedido").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const item = montarBolo();
 
     if (!item) {
       $("erro-pedido").textContent = "Informe uma quantidade válida de 1 a 99.";
@@ -236,4 +209,4 @@
   atualizarTamanhos();
   atualizarTipo();
   renderizarCarrinho();
-})();
+}
