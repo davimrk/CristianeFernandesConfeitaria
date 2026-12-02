@@ -43,7 +43,7 @@ async function carregarProdutos() {
     `).join("");
 
     tabela.innerHTML = produtos.map((produto) => `
-      <tr><td><strong>${produto.nome}</strong></td><td>${produto.categoria}</td><td>—</td><td><span class="status confirmado">Disponível</span></td></tr>
+      <tr><td><strong>${produto.nome}</strong></td><td>${produto.categoria}</td><td>R$ ${Number(produto.preco).toFixed(2).replace(".", ",")}</td><td><span class="status confirmado">Disponível</span></td></tr>
     `).join("");
   } catch (erro) {
     total.textContent = "—";
