@@ -2,13 +2,18 @@
   "name": "confeitaria-cristiane-fernandes",
   "version": "1.0.0",
   "private": true,
-  "description": "Site da confeitaria com servidor local em Node.js e Express",
+  "description": "Site da confeitaria com área administrativa protegida e PostgreSQL",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "admin:create": "node private/criar-admin.js"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "pg": "^8.16.3"
   }
 }
