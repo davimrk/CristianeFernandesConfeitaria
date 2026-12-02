@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#765638">
+  <title>Login administrativo | Cristiane Fernandes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=DM+Sans:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f8e4d2;color:#59402f;font-family:"DM Sans",sans-serif}.login-card{width:min(100%,430px);padding:42px;background:#fffaf6;border:1px solid #76563820;border-radius:22px;box-shadow:0 18px 55px #76563818}.brand{text-align:center;margin-bottom:32px}.brand strong{display:block;font:48px Allura,cursive;color:#765638}.brand span{font:700 10px "Nunito Sans",sans-serif;letter-spacing:3px;color:#e98762}.login-card h1{margin:0 0 8px;font-size:25px}.login-card>p{margin:0 0 28px;color:#806e60;font-size:14px;line-height:1.6}.field{display:grid;gap:8px;margin-bottom:18px}.field label{font-size:13px;font-weight:700}.field input{width:100%;padding:14px;border:1px solid #cdb7a5;border-radius:9px;font:inherit;outline:0}.field input:focus{border-color:#e98762;box-shadow:0 0 0 3px #e9876226}button{width:100%;padding:15px;border:0;border-radius:30px;background:#e98762;color:white;font-weight:700;cursor:pointer}button:hover{background:#d77f5d}#mensagem{min-height:22px;margin:14px 0 0;color:#a34f3f;font-size:13px;text-align:center}.voltar{display:block;margin-top:20px;text-align:center;color:#765638;font-size:13px;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="brand"><strong>Cristiane Fernandes</strong><span>CONFEITARIA ARTESANAL</span></div>
+    <h1>Área administrativa</h1>
+    <p>Entre com as credenciais de administrador para acessar o painel de controle.</p>
+    <form id="form-login">
+      <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
+      <button type="submit">Entrar no painel</button>
+      <p id="mensagem" role="status" aria-live="polite"></p>
+    </form>
+    <a class="voltar" href="/index.html">← Voltar ao site</a>
+  </main>
+  <script>
+    document.getElementById("form-login").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const mensagem = document.getElementById("mensagem");
+      mensagem.textContent = "Verificando acesso...";
+      try {
+        const resposta = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("email").value,
+            senha: document.getElementById("senha").value
+          })
+        });
+        const dados = await resposta.json();
+        if (!resposta.ok) throw new Error(dados.mensagem || "Não foi possível entrar.");
+        window.location.href = "/painel-admin";
+      } catch (erro) {
+        mensagem.textContent = erro.message;
+      }
+    });
+  </script>
+</body>
+</html>
