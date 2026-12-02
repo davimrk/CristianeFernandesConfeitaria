@@ -49,12 +49,7 @@ def carregar_encomendas():
                 valor = 0.0
 
             if data and produto:
-                encomendas.append({
-                    "data": data,
-                    "produto": produto,
-                    "status": status,
-                    "valor": valor
-                })
+                encomendas.append({"data": data, "produto": produto, "status": status, "valor": valor})
         return encomendas
 
 def configurar_grafico(figura, eixo, titulo):
@@ -80,12 +75,11 @@ def grafico_sem_dados(nome, titulo, mensagem):
     salvar(figura, nome)
 
 def grafico_faturamento(encomendas):
-    confirmados = {"confirmada", "confirmado", "concluida", "concluído", "concluida", "entregue", "paga", "pago"}
+    status_validos = {"confirmada", "confirmado", "concluida", "concluído", "concluída", "entregue", "paga", "pago"}
     valores = defaultdict(float)
 
     for encomenda in encomendas:
-        status = encomenda["status"].casefold()
-        if status in confirmados:
+        if encomenda["status"].casefold() in status_validos:
             chave = encomenda["data"].strftime("%Y-%m")
             valores[chave] += encomenda["valor"]
 
@@ -100,7 +94,8 @@ def grafico_faturamento(encomendas):
     configurar_grafico(figura, eixo, "Faturamento por mês")
     barras = eixo.bar(rotulos, totais, color=TERRACOTA, width=0.58, zorder=3)
     eixo.yaxis.set_major_formatter(FuncFormatter(lambda valor, _: f"R$ {valor:,.0f}".replace(",", ".")))
-    eixo.bar_label(barras, labels=[f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") for valor in totais], padding=4, fontsize=8, color=MARROM)
+    rotulos_valor = [f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") for valor in totais]
+    eixo.bar_label(barras, labels=rotulos_valor, padding=4, fontsize=8, color=MARROM)
     eixo.set_ylim(0, max(totais) * 1.2 if max(totais) else 1)
     salvar(figura, "faturamento_mensal.png")
 
@@ -114,7 +109,9 @@ def grafico_status(encomendas):
     configurar_grafico(figura, eixo, "Status das encomendas")
     rotulos = list(contagem.keys())
     valores = list(contagem.values())
-    barras = eixo.barh(rotulos, valores, color=[TERRACOTA, MARROM, "#C9A98E", "#A7B58B"] * ((len(rotulos) // 4) + 1), zorder=3)
+    paleta = [TERRACOTA, MARROM, "#C9A98E", "#A7B58B"]
+    cores = [paleta[indice % len(paleta)] for indice in range(len(rotulos))]
+    barras = eixo.barh(rotulos, valores, color=cores, zorder=3)
     eixo.invert_yaxis()
     eixo.bar_label(barras, padding=5, color=MARROM, fontsize=9)
     eixo.set_xlim(0, max(valores) * 1.2)
