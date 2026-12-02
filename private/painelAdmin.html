@@ -52,6 +52,43 @@
         <article class="stat-card"><div class="stat-top"><span>Total de produtos</span><span class="stat-icon">◇</span></div><strong id="total-produtos">0</strong><small>Produtos cadastrados</small></article>
         <article class="stat-card"><div class="stat-top"><span>Ativos</span><span class="stat-icon">✓</span></div><strong id="total-ativos">0</strong><small>Exibidos no site</small></article>
         <article class="stat-card"><div class="stat-top"><span>Inativos</span><span class="stat-icon">◷</span></div><strong id="total-inativos">0</strong><small>Ocultos do catálogo público</small></article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Produtos listados</span><span class="stat-icon">◇</span></div>
+          <strong id="total-produtos"></strong>
+          <small>Itens retornados pelo catálogo da API</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Encomendas exibidas</span><span class="stat-icon">▤</span></div>
+          <strong id="total-encomendas">3</strong>
+          <small>Registros demonstrativos nesta tela</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Pendentes</span><span class="stat-icon">◷</span></div>
+          <strong id="total-pendentes">2</strong>
+          <small>Registros demonstrativos aguardando confirmação</small>
+        </article>
+      </div>
+
+      <div class="section-heading chart-heading">
+        <div><span class="eyebrow">DESEMPENHO</span><h2>Visão das encomendas</h2></div>
+        <span class="section-note">Gráficos gerados com Python + Matplotlib</span>
+      </div>
+      <div class="charts-grid">
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><h3>Faturamento por mês</h3><p>Considera encomendas confirmadas, pagas ou entregues.</p></div></div>
+          <img src="/graficos/faturamento_mensal.png" alt="Gráfico de faturamento mensal" onerror="this.closest('.chart-panel').classList.add('chart-empty')">
+          <span class="empty-chart-message">Execute o gerador Python para criar este gráfico.</span>
+        </article>
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><h3>Status das encomendas</h3><p>Distribuição dos registros por situação.</p></div></div>
+          <img src="/graficos/status_encomendas.png" alt="Gráfico de status das encomendas" onerror="this.closest('.chart-panel').classList.add('chart-empty')">
+          <span class="empty-chart-message">Execute o gerador Python para criar este gráfico.</span>
+        </article>
+        <article class="panel chart-panel chart-wide">
+          <div class="panel-heading"><div><h3>Produtos mais pedidos</h3><p>Quantidade de encomendas por produto.</p></div></div>
+          <img src="/graficos/produtos_mais_pedidos.png" alt="Gráfico dos produtos mais pedidos" onerror="this.closest('.chart-panel').classList.add('chart-empty')">
+          <span class="empty-chart-message">Execute o gerador Python para criar este gráfico.</span>
+        </article>
       </div>
 
       <section class="panel">

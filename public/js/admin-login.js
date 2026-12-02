@@ -14,10 +14,7 @@ formLogin.addEventListener("submit", async (evento) => {
     const resposta = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: document.getElementById("email").value,
-        senha: document.getElementById("senha").value
-      })
+      body: JSON.stringify({email, senha})
     });
     const dados = await resposta.json();
 

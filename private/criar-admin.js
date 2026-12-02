@@ -1,5 +1,7 @@
-const bcrypt = require("bcryptjs");
+require("dotenv").config();
+
 const { Pool } = require("pg");
+const bcrypt = require("bcryptjs");
 
 async function main() {
   const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD, DATABASE_URL, DATABASE_SSL } = process.env;
@@ -10,7 +12,7 @@ async function main() {
 
   const db = new Pool({
     connectionString: DATABASE_URL,
-    ssl: DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined
+    ssl: DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
   });
 
   try {

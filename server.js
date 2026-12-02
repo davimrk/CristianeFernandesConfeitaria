@@ -1,42 +1,31 @@
+require("dotenv").config();
+
 const express = require("express");
-const session = require("express-session");
-const PgSession = require("connect-pg-simple")(session);
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const cookieParser = require("cookie-parser");
 const path = require("path");
 
 const app = express();
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined
+  ssl: process.env.DATABASE_SSL === "true"
+    ? { rejectUnauthorized: false }
+    : undefined
 });
 
-if (!process.env.DATABASE_URL || !process.env.SESSION_SECRET) {
-  throw new Error("Configure DATABASE_URL e SESSION_SECRET.");
-}
-
-app.set("trust proxy", 1);
 app.use(express.json());
-app.use(session({
-  store: new PgSession({ pool, tableName: "sessoes", createTableIfMissing: true }),
-  name: "confeitaria.sid",
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 8 * 60 * 60 * 1000
-  }
-}));
+app.use(cookieParser());
 
 function exigirAdmin(req, res, next) {
-  if (req.session.admin) return next();
-  if (req.path.startsWith("/api/")) {
-    return res.status(401).json({ mensagem: "Faça login como administrador." });
+  try {
+    req.admin = jwt.verify(req.cookies.token, process.env.JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({ erro: "Não autorizado." });
   }
-  res.redirect("/admin-login.html");
 }
 
 function validarProduto(dados) {
@@ -59,7 +48,8 @@ app.get("/api/status", (req, res) => res.json({ online: true }));
 app.post("/api/admin/login", async (req, res) => {
   try {
     const { email, senha } = req.body || {};
-    if (typeof email !== "string" || typeof senha !== "string" || !email.trim() || !senha) {
+
+    if (!email?.trim() || !senha) {
       return res.status(400).json({ mensagem: "Informe e-mail e senha." });
     }
 
@@ -67,20 +57,34 @@ app.post("/api/admin/login", async (req, res) => {
       "SELECT id, nome, email, senha_hash FROM admins WHERE lower(email) = lower($1) AND ativo = TRUE",
       [email.trim()]
     );
+
     const admin = resultado.rows[0];
 
     if (!admin || !(await bcrypt.compare(senha, admin.senha_hash))) {
       return res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
     }
 
-    req.session.regenerate((erro) => {
-      if (erro) return res.status(500).json({ mensagem: "Não foi possível iniciar a sessão." });
-      req.session.admin = { id: admin.id, nome: admin.nome, email: admin.email };
-      req.session.save((erroSalvar) => {
-        if (erroSalvar) return res.status(500).json({ mensagem: "Não foi possível salvar a sessão." });
-        res.json({ admin: req.session.admin });
-      });
+    const token = jwt.sign(
+      { id: admin.id },
+      process.env.JWT_SECRET,
+      { expiresIn: "8h" }
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 8 * 60 * 60 * 1000
     });
+
+    res.json({
+      admin: {
+        id: admin.id,
+        nome: admin.nome,
+        email: admin.email
+      }
+    });
+
   } catch (erro) {
     console.error(erro);
     res.status(500).json({ mensagem: "Erro ao realizar login." });
@@ -88,18 +92,20 @@ app.post("/api/admin/login", async (req, res) => {
 });
 
 app.post("/api/admin/logout", (req, res) => {
-  req.session.destroy((erro) => {
-    if (erro) return res.status(500).json({ mensagem: "Não foi possível sair." });
-    res.clearCookie("confeitaria.sid");
-    res.json({ mensagem: "Sessão encerrada." });
-  });
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  })
+
+  res.json({sucesso: true})
 });
 
 app.get("/api/admin/me", exigirAdmin, (req, res) => {
   res.json({ admin: req.session.admin });
 });
 
-app.get("/api/produtos", async (req, res) => {
+app.get("/api/produtos", exigirAdmin, async (req, res) => {
   try {
     const { rows } = await pool.query(
       "SELECT id, nome, categoria, descricao, preco, imagem FROM produtos WHERE ativo = TRUE ORDER BY nome"

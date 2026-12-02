@@ -82,108 +82,93 @@ function mostrarTabela(id, lista, resumo = false) {
 
 async function carregarProdutos() {
   try {
-    produtos = await requisicao("/api/admin/produtos");
-    atualizarResumo();
-    mostrarTabela("tabela-inicio", produtos.filter((p) => p.ativo), true);
-    mostrarTabela("tabela-produtos", produtos);
+    const resposta = await fetch("/api/produtos");
+
+    if (!resposta.ok) {
+      throw new Error("Não foi possível carregar o catálogo.");
+    }
+
+    const produtos = await resposta.json();
+    total.textContent = produtos.length;
+
+    if (!produtos.length) {
+      inicio.innerHTML =
+        '<tr><td colspan="2" class="table-loading">Nenhum produto encontrado.</td></tr>';
+      tabela.innerHTML =
+        '<tr><td colspan="4" class="table-loading">Nenhum produto cadastrado.</td></tr>';
+      return;
+    }
+
+    inicio.innerHTML = produtos
+      .map(
+        (produto) => `
+      <tr><td><strong>${produto.nome}</strong></td><td>${produto.categoria}</td></tr>
+    `,
+      )
+      .join("");
+
+    tabela.innerHTML = produtos
+      .map(
+        (produto) => `
+      <tr><td><strong>${produto.nome}</strong></td><td>${produto.categoria}</td><td>R$ ${Number(produto.preco).toFixed(2).replace(".", ",")}</td><td><span class="status confirmado">Disponível</span></td></tr>
+    `,
+      )
+      .join("");
   } catch (erro) {
-    $("mensagem").textContent = erro.message;
+    total.textContent = "—";
+    inicio.innerHTML =
+      '<tr><td colspan="2" class="table-loading">Não foi possível carregar o catálogo.</td></tr>';
+    tabela.innerHTML =
+      '<tr><td colspan="4" class="table-loading">Verifique se o servidor está funcionando.</td></tr>';
   }
 }
 
-function limparFormulario() {
-  form.reset();
-  $("produto-id").value = "";
-  $("titulo-formulario").textContent = "Adicionar produto";
-  $("salvar-produto").textContent = "Cadastrar produto";
-  $("cancelar-edicao").hidden = true;
-  $("ativo").checked = true;
-}
-
-function editarProduto(produto) {
-  $("produto-id").value = produto.id;
-  $("nome").value = produto.nome;
-  $("categoria").value = produto.categoria;
-  $("preco").value = produto.preco;
-  $("imagem").value = produto.imagem || "";
-  $("descricao").value = produto.descricao || "";
-  $("ativo").checked = produto.ativo;
-  $("titulo-formulario").textContent = "Editar produto";
-  $("salvar-produto").textContent = "Salvar alterações";
-  $("cancelar-edicao").hidden = false;
-  document.querySelector('[data-pagina="produtos"]').click();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-async function alterarStatus(produto) {
-  try {
-    await requisicao(`/api/produtos/${produto.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...produto, ativo: !produto.ativo })
-    });
-    await carregarProdutos();
-  } catch (erro) {
-    $("mensagem").textContent = erro.message;
-  }
-}
-
-async function excluirProduto(produto) {
-  if (!confirm(`Excluir "${produto.nome}" permanentemente?`)) return;
-  try {
-    await requisicao(`/api/produtos/${produto.id}`, { method: "DELETE" });
-    await carregarProdutos();
-  } catch (erro) {
-    $("mensagem").textContent = erro.message;
-  }
-}
-
-document.querySelectorAll("[data-pagina]").forEach((botao) => {
-  botao.addEventListener("click", () => {
-    document.querySelectorAll(".pagina").forEach((pagina) => {
-      pagina.classList.toggle("active", pagina.id === botao.dataset.pagina);
-    });
-    document.querySelectorAll(".menu-link").forEach((link) => {
-      link.classList.toggle("active", link === botao);
-    });
+document
+  .getElementById("sair-admin")
+  .addEventListener("click", async (evento) => {
+    evento.preventDefault();
+    await fetch("/api/admin/logout", { method: "POST" });
+    window.location.href = "/admin-login.html";
   });
-});
 
-form.addEventListener("submit", async (evento) => {
-  evento.preventDefault();
-  const id = $("produto-id").value;
-  const produto = {
-    nome: $("nome").value,
-    categoria: $("categoria").value,
-    preco: $("preco").value,
-    imagem: $("imagem").value,
-    descricao: $("descricao").value,
-    ativo: $("ativo").checked
-  };
+fetch("/api/admin/me")
+  .then((resposta) => {
+    if (!resposta.ok) window.location.href = "/admin-login.html";
+    return resposta.json();
+  })
+  .then((d) => {
+    const nome = document.querySelector(".admin-profile strong");
+    if (nome && d.admin) nome.textContent = d.admin.nome;
+  });
 
-  try {
-    await requisicao(id ? `/api/produtos/${id}` : "/api/produtos", {
-      method: id ? "PUT" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(produto)
-    });
-    $("mensagem").textContent = id ? "Produto atualizado." : "Produto cadastrado.";
-    limparFormulario();
-    await carregarProdutos();
-  } catch (erro) {
-    $("mensagem").textContent = erro.message;
-  }
-});
-
-$("cancelar-edicao").addEventListener("click", limparFormulario);
-$("sair-admin").addEventListener("click", async (evento) => {
-  evento.preventDefault();
-  await fetch("/api/admin/logout", { method: "POST" });
-  location.href = "/admin-login.html";
-});
-
-requisicao("/api/admin/me")
-  .then(({ admin }) => { $("nome-admin").textContent = admin.nome; })
-  .catch(() => { location.href = "/admin-login.html"; });
+document.getElementById("form-produto").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const mensagem = document.getElementById("mensagem");
+    const botao = evento.currentTarget.querySelector("button[type=submit]");
+    botao.disabled = true;
+    try {
+      const resposta = await fetch("/api/produtos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome: document.getElementById("nome").value,
+          categoria: document.getElementById("categoria").value,
+          preco: document.getElementById("preco").value,
+        }),
+      });
+      const dados = await resposta.json();
+      if (!resposta.ok)
+        throw new Error(dados.mensagem || "Não foi possível cadastrar.");
+      mensagem.textContent = "Produto cadastrado com sucesso.";
+      mensagem.style.color = "#64804e";
+      evento.currentTarget.reset();
+      carregarProdutos();
+    } catch (erro) {
+      mensagem.textContent = erro.message;
+      mensagem.style.color = "#a34f3f";
+    } finally {
+      botao.disabled = false;
+    }
+  });
 
 carregarProdutos();
