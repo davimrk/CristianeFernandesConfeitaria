@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Monte seu bolo personalizado na Confeitaria Cristiane Fernandes." />
+    <title>Monte seu bolo | Cristiane Fernandes Confeitaria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Allura&family=DM+Sans:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/public/css/style.css" />
+    <link rel="stylesheet" href="/public/css/montar-bolo.css" />
+    <script src="/public/js/produtos.js" defer></script>
+    <script src="/public/js/montar-bolo.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html" aria-label="Cristiane Fernandes - Página inicial">
+          <img src="/imagens/Bolo Floral em Suporte Dourado.png" alt="Logotipo da Confeitaria Cristiane Fernandes" />
+          <span class="brand-copy"><strong>Cristiane Fernandes</strong><small>CONFEITARIA</small></span>
+        </a>
+        <nav class="nav" aria-label="Navegação principal">
+          <a href="index.html">Início</a>
+          <a href="sobre.html">Sobre</a>
+          <a href="contato.html">Contato</a>
+          <a href="catalogo.html">Catálogo</a>
+          <a href="montar-bolo.html" aria-current="page">Monte seu bolo</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <section class="hero home-hero montar-hero" style="--hero-image: url('https://images.pexels.com/photos/30233124/pexels-photo-30233124.jpeg')">
+        <div class="container hero-content">
+          <span class="eyebrow">DO SEU JEITO, PARA SEU MOMENTO</span>
+          <h1>Monte seu <em>bolo</em></h1>
+          <p>Escolha cada detalhe, combine seus sabores favoritos e monte uma prévia da sua encomenda.</p>
+          <a class="button" href="#montagem">Começar a montar</a>
+        </div>
+      </section>
+
+      <section class="section montagem-secao" id="montagem">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">PERSONALIZE SUA ENCOMENDA</span>
+            <h2>Como será seu bolo?</h2>
+            <p>Preencha as opções abaixo. O resumo e o valor estimado serão atualizados automaticamente.</p>
+          </div>
+
+          <div class="montagem-grid">
+            <form id="form-pedido" class="montagem-form">
+              <article class="montagem-painel">
+                <span class="passo">01</span>
+                <h3>Tipo e tamanho</h3>
+                <div class="campos-duplos">
+                  <div class="campo">
+                    <label for="tipo">Tipo de bolo</label>
+                    <select id="tipo" name="tipo">
+                      <option value="doce">Bolo doce</option>
+                      <option value="salgado">Bolo salgado</option>
+                    </select>
+                  </div>
+                  <div class="campo">
+                    <label for="quantidade">Quantidade</label>
+                    <input id="quantidade" name="quantidade" type="number" min="1" max="99" value="1" required />
+                  </div>
+                </div>
+
+                <div id="campos-doce" class="pedido-campos">
+                  <div class="campos-duplos">
+                    <div class="campo">
+                      <label for="formato">Formato</label>
+                      <select id="formato" name="formato">
+                        <option value="redondo">Redondo</option>
+                        <option value="retangular">Retangular</option>
+                      </select>
+                    </div>
+                    <div class="campo">
+                      <label for="tamanho-doce">Tamanho e rendimento</label>
+                      <select id="tamanho-doce" name="tamanho-doce"></select>
+                    </div>
+                  </div>
+                  <div class="campo">
+                    <label for="massa">Massa</label>
+                    <select id="massa" name="massa">
+                      <option value="branca">Massa branca</option>
+                      <option value="chocolate">Massa de chocolate</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="campos-salgado" class="pedido-campos" hidden>
+                  <div class="campo">
+                    <label for="tamanho-salgado">Tamanho e rendimento</label>
+                    <select id="tamanho-salgado" name="tamanho-salgado"></select>
+                  </div>
+                </div>
+              </article>
+
+              <article id="opcoes-doces" class="montagem-painel">
+                <span class="passo">02</span>
+                <h3>Sabores e recheios</h3>
+                <fieldset class="grupo-checkbox">
+                  <legend>Escolha os recheios</legend>
+                  <div id="selecionar-recheios" class="opcoes-check"></div>
+                </fieldset>
+                <div class="campo">
+                  <label for="cobertura-doce">Cobertura</label>
+                  <select id="cobertura-doce" name="cobertura-doce"></select>
+                </div>
+                <fieldset class="grupo-checkbox">
+                  <legend>Adicionais</legend>
+                  <div id="selecionar-adicionais" class="opcoes-check"></div>
+                </fieldset>
+                <div class="campos-duplos extras-montagem">
+                  <label class="opcao-extra"><input id="topper" type="checkbox" /> Topper ou papel de arroz (+ R$ 10,00)</label>
+                  <label class="opcao-extra"><input id="sem-lactose" type="checkbox" /> Bolo sem lactose (+35%)</label>
+                </div>
+              </article>
+
+              <article id="opcoes-salgadas" class="montagem-painel" hidden>
+                <span class="passo">02</span>
+                <h3>Complementos</h3>
+                <div class="campo">
+                  <label for="cobertura-salgado">Cobertura</label>
+                  <select id="cobertura-salgado" name="cobertura-salgado"></select>
+                </div>
+                <fieldset class="grupo-checkbox">
+                  <legend>Ingredientes opcionais</legend>
+                  <div id="selecionar-opcionais" class="opcoes-check"></div>
+                </fieldset>
+              </article>
+
+              <article class="montagem-painel">
+                <span class="passo">03</span>
+                <h3>Detalhes finais</h3>
+                <div class="campo">
+                  <label for="observacoes">Observações sobre o pedido</label>
+                  <textarea id="observacoes" name="observacoes" rows="4" placeholder="Tema, cores, decoração ou outro detalhe que queira informar..."></textarea>
+                </div>
+                <button class="button botao-largo" type="submit">Adicionar ao carrinho</button>
+                <p id="erro-pedido" class="mensagem-form" role="status" aria-live="polite"></p>
+              </article>
+            </form>
+
+            <aside class="resumo-coluna">
+              <article class="montagem-painel resumo-pedido">
+                <span class="eyebrow">SUA PERSONALIZAÇÃO</span>
+                <h3>Resumo do bolo</h3>
+                <p id="resumo-descricao">Selecione as opções para visualizar seu bolo.</p>
+                <div class="resumo-valor">
+                  <span>Valor estimado</span>
+                  <strong id="resumo-valor">—</strong>
+                </div>
+                <p id="resumo-consulta" class="aviso-consulta" hidden>Algumas opções escolhidas têm valores sob consulta. O valor final será confirmado pela confeitaria.</p>
+                <small>O valor exibido é uma prévia. Decoração, embalagem e outros detalhes podem alterar o preço final.</small>
+              </article>
+
+              <article class="montagem-painel carrinho-painel">
+                <div class="carrinho-topo">
+                  <h3>Seu carrinho</h3>
+                  <button id="limpar-carrinho" class="botao-texto" type="button">Limpar</button>
+                </div>
+                <div id="itens-carrinho">
+                  <p class="carrinho-vazio">Nenhum bolo adicionado ainda.</p>
+                </div>
+                <div class="resumo-valor total-carrinho">
+                  <span>Total estimado</span>
+                  <strong id="total-carrinho">R$ 0,00</strong>
+                </div>
+                <p id="carrinho-consulta" class="aviso-consulta" hidden>Seu carrinho contém opções que precisam de confirmação de preço.</p>
+                <a class="button botao-largo" href="contato.html">Continuar para contato</a>
+              </article>
+              <a class="voltar-catalogo" href="catalogo.html">Consultar o catálogo e os preços</a>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <span class="footer-brand">Cristiane Fernandes</span>
+          <p>CONFEITARIA</p>
+          <p>Feito com amor, pensado para você. ♡</p>
+        </div>
+        <div class="footer-links">
+          <strong>Explore</strong>
+          <a href="index.html">Início</a>
+          <a href="sobre.html">Nossa história</a>
+          <a href="contato.html">Entre em contato</a>
+          <a href="catalogo.html">Catálogo</a>
+        </div>
+      </div>
+      <div class="container copyright">© 2026 Confeitaria Cristiane Fernandes. Todos os direitos reservados.</div>
+    </footer>
+  </body>
+</html>
