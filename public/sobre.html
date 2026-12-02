@@ -14,27 +14,20 @@
       href="https://fonts.googleapis.com/css2?family=Allura&family=DM+Sans:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="/public/css/style.css" />
   </head>
   <body>
     <header class="site-header">
       <div class="container header-inner">
-        <a
-          class="brand"
-          href="index.html"
-          aria-label="Cristiane Fernandes - Página inicial"
-          ><img
-            src="imagens/Bolo Floral em Suporte Dourado.png"
-            alt="Logotipo da Confeitaria Cristiane Fernandes"
-          /><span class="brand-copy"
-            ><strong>Cristiane Fernandes</strong
-            ><small>CONFEITARIA</small></span
-          ></a
-        >
+        <a class="brand" href="index.html" aria-label="Cristiane Fernandes - Página inicial">
+          <img src="/imagens/Bolo Floral em Suporte Dourado.png">
+          <span class="brand-copy"><strong>Cristiane Fernandes</strong>
+            <small>CONFEITARIA</small></span></a>
+
         <nav class="nav" aria-label="Navegação principal">
-          <a href="index.html">Início</a
-          ><a href="sobre.html" aria-current="page">Sobre</a
-          ><a href="contato.html">Contato</a>
+          <a href="index.html">Início</a>
+          <a href="sobre.html" aria-current="page">Sobre</a>
+          <a href="contato.html">Contato</a>
           <a href="catalogo.html">Catálogo</a>
         </nav>
       </div>
@@ -47,7 +40,6 @@
         "
       >
         <div class="container hero-content">
-          <span class="eyebrow">CONFEITARIA CRISTIANE FERNANDES</span>
           <h1>Há 11 anos <em>adoçando a vida!</em></h1>
           <p>Sabores, leveza e delicadeza em cada criação.</p>
           <a href="#historia" class="button">Conheça nossa história</a>
@@ -56,7 +48,7 @@
       <section class="section story" id="historia">
         <div class="container story-grid">
           <div class="story-text">
-            <span class="eyebrow">NOSSA HISTÓRIA</span>
+            <span>NOSSA HISTÓRIA:</span>
             <h2>Feito com amor, pensado para você.</h2>
             <p>
               Há 11 anos, a Confeitaria Cristiane Fernandes transforma momentos
@@ -91,24 +83,20 @@
           </div>
           <div class="values-grid">
             <article>
-       
               <h3>Feito com amor</h3>
               <p>
                 Cada criação recebe carlinho e dedicação em todos os detalhes.
               </p>
             </article>
             <article>
-          
               <h3>Delicadeza</h3>
               <p>Decorações especiais que encantam em cada ocasião.</p>
             </article>
             <article>
-        
               <h3>Qualidade</h3>
               <p>Sabores irresistíveis e ingredientes selecionados.</p>
             </article>
             <article>
-        
               <h3>Personalização</h3>
               <p>Criações pensadas para deixar seu momento único.</p>
             </article>
@@ -118,23 +106,22 @@
       <section class="section gallery-section" id="galeria">
         <div class="container">
           <div class="section-heading">
-            <span class="eyebrow">GALERIA</span>
             <h2>Nossas delícias</h2>
-            <p>Um pouquinho do carlinho presente em cada criação.</p>
+            <p>Uma pequena galeria mostrando um pouquinho do carinho presente em cada criação.</p>
           </div>
 
           <div class="carrossel" aria-label="Galeria de doces">
             <div class="carrossel-janela">
+              <button onclick="voltar()" class="botao-carrossel"></button>
 
-            <button onclick="voltar()" class="botao-carrossel"></button>
+              <img
+                id="imagem"
+                src="carrossel/slide-01.jpg"
+                alt="Bolo artesanal decorado"
+              />
 
-            <img id="imagem" src="carrossel/slide-01.jpg" alt="Bolo artesanal decorado"/>
-
-            <button onclick="avancar()" class="botao-carrossel">></button>
-
-
+              <button onclick="avancar()" class="botao-carrossel">></button>
             </div>
-
           </div>
         </div>
       </section>
@@ -157,6 +144,6 @@
       </div>
     </footer>
 
-    <script src="script.js" defer></script>
+    <script src="/public/js/script.js" defer></script>
   </body>
 </html>
