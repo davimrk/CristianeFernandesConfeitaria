@@ -176,6 +176,7 @@ app.get("/painel-admin", exigirAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, "private", "painelAdmin.html"));
 });
 
+app.use("/public", express.static(path.join(__dirname, "public")));
 app.use("/imagens", express.static(path.join(__dirname, "imagens")));
 app.use("/carrossel", express.static(path.join(__dirname, "carrossel")));
 app.use(express.static(path.join(__dirname, "public")));
