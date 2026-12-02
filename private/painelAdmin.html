@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#765638">
   <title>Painel administrativo | Cristiane Fernandes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,126 +16,78 @@
       <img src="/imagens/logo.png" alt="Cristiane Fernandes">
       <span><strong>Cristiane Fernandes</strong><small>CONFEITARIA ARTESANAL</small></span>
     </a>
-
     <div class="sidebar-label">MENU PRINCIPAL</div>
     <nav class="navigation" aria-label="Navegação administrativa">
-      <button class="menu-link active" type="button" data-pagina="inicio"><span class="menu-icon">⌂</span>Visão geral</button>
-      <button class="menu-link" type="button" data-pagina="produtos"><span class="menu-icon">▧</span>Produtos</button>
-      <button class="menu-link" type="button" data-pagina="encomendas"><span class="menu-icon">▤</span>Encomendas</button>
+      <button class="menu-link active" data-pagina="inicio" type="button"><span class="menu-icon">⌂</span>Visão geral</button>
+      <button class="menu-link" data-pagina="produtos" type="button"><span class="menu-icon">▧</span>Produtos</button>
     </nav>
-
     <div class="sidebar-footer">
-      <a href="/index.html"><span>↗</span> Voltar ao site</a>
-      <a class="logout" href="#" id="sair-admin"><span>⇥</span> Sair da administração</a>
+      <a href="/index.html">↗ Voltar ao site</a>
+      <a class="logout" href="#" id="sair-admin">⇥ Sair da administração</a>
     </div>
   </aside>
 
   <main class="main-content">
     <header class="topbar">
-      <div class="topbar-title">
-        <span class="eyebrow">ÁREA ADMINISTRATIVA</span>
-        <h1>Painel de controle</h1>
-      </div>
-      <div class="admin-profile">
-        <div class="profile-avatar">CF</div>
-        <div><strong>Administrador</strong><small>Gestão da confeitaria</small></div>
-      </div>
+      <div class="topbar-title"><span class="eyebrow">ÁREA ADMINISTRATIVA</span><h1>Painel de controle</h1></div>
+      <div class="admin-profile"><div class="profile-avatar">CF</div><div><strong id="nome-admin">Administrador</strong><small>Gestão do catálogo</small></div></div>
     </header>
 
     <section class="pagina active" id="inicio">
       <div class="welcome">
         <div class="welcome-copy">
-          <span class="welcome-tag">BEM-VINDA DE VOLTA</span>
-          <h2>Um toque de carinho<br>em cada detalhe.</h2>
-          <p>Gerencie seus produtos e acompanhe as encomendas da confeitaria.</p>
-          <button class="button button-light" type="button" data-pagina="encomendas">Ver encomendas <span>→</span></button>
+          <span class="welcome-tag">CATÁLOGO DA CONFEITARIA</span>
+          <h2>Seus produtos,<br>em um só lugar.</h2>
+          <p>Cadastre, atualize e organize os produtos exibidos no site.</p>
+          <button class="button button-light" data-pagina="produtos" type="button">Gerenciar produtos →</button>
         </div>
         <div class="welcome-art" aria-hidden="true">✿</div>
       </div>
 
       <div class="section-heading">
-        <div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Resumo da confeitaria</h2></div>
-        <span class="section-note">Dados disponíveis no painel</span>
+        <div><span class="eyebrow">RESUMO</span><h2>Seu catálogo</h2></div>
+        <span class="section-note">Informações atualizadas do banco de dados</span>
       </div>
-
       <div class="stats-grid">
-        <article class="stat-card">
-          <div class="stat-top"><span>Produtos listados</span><span class="stat-icon">◇</span></div>
-          <strong id="total-produtos">—</strong>
-          <small>Itens retornados pelo catálogo da API</small>
-        </article>
-        <article class="stat-card">
-          <div class="stat-top"><span>Encomendas exibidas</span><span class="stat-icon">▤</span></div>
-          <strong id="total-encomendas">3</strong>
-          <small>Registros demonstrativos nesta tela</small>
-        </article>
-        <article class="stat-card">
-          <div class="stat-top"><span>Pendentes</span><span class="stat-icon">◷</span></div>
-          <strong id="total-pendentes">2</strong>
-          <small>Registros demonstrativos aguardando confirmação</small>
-        </article>
-      </div>
-
-      <div class="section-heading chart-heading">
-        <div><span class="eyebrow">DESEMPENHO</span><h2>Visão das encomendas</h2></div>
-        <span class="section-note">Gráficos gerados com Python + Matplotlib</span>
-      </div>
-      <div class="charts-grid">
-        <article class="panel chart-panel">
-          <div class="panel-heading"><div><h3>Faturamento por mês</h3><p>Considera encomendas confirmadas, pagas ou entregues.</p></div></div>
-          <img src="/graficos/faturamento_mensal.png" alt="Gráfico de faturamento mensal" onerror="this.closest('.chart-panel').classList.add('chart-empty')">
-          <span class="empty-chart-message">Execute o gerador Python para criar este gráfico.</span>
-        </article>
-        <article class="panel chart-panel">
-          <div class="panel-heading"><div><h3>Status das encomendas</h3><p>Distribuição dos registros por situação.</p></div></div>
-          <img src="/graficos/status_encomendas.png" alt="Gráfico de status das encomendas" onerror="this.closest('.chart-panel').classList.add('chart-empty')">
-          <span class="empty-chart-message">Execute o gerador Python para criar este gráfico.</span>
-        </article>
-        <article class="panel chart-panel chart-wide">
-          <div class="panel-heading"><div><h3>Produtos mais pedidos</h3><p>Quantidade de encomendas por produto.</p></div></div>
-          <img src="/graficos/produtos_mais_pedidos.png" alt="Gráfico dos produtos mais pedidos" onerror="this.closest('.chart-panel').classList.add('chart-empty')">
-          <span class="empty-chart-message">Execute o gerador Python para criar este gráfico.</span>
-        </article>
+        <article class="stat-card"><div class="stat-top"><span>Total de produtos</span><span class="stat-icon">◇</span></div><strong id="total-produtos">0</strong><small>Produtos cadastrados</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Ativos</span><span class="stat-icon">✓</span></div><strong id="total-ativos">0</strong><small>Exibidos no site</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Inativos</span><span class="stat-icon">◷</span></div><strong id="total-inativos">0</strong><small>Ocultos do catálogo público</small></article>
       </div>
 
       <section class="panel">
         <div class="panel-heading">
-          <div><span class="eyebrow">CATÁLOGO</span><h3>Produtos disponíveis</h3><p>Itens retornados pelo servidor.</p></div>
-          <button type="button" class="button" data-pagina="produtos">Gerenciar produtos <span>→</span></button>
+          <div><span class="eyebrow">PRODUTOS</span><h3>Produtos cadastrados</h3><p>Os produtos ativos aparecem no catálogo público.</p></div>
+          <button class="button" data-pagina="produtos" type="button">Ver produtos →</button>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th></tr></thead><tbody id="tabela-inicio"><tr><td colspan="2" class="table-loading">Carregando catálogo...</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Situação</th></tr></thead><tbody id="tabela-inicio"><tr><td colspan="4" class="table-loading">Carregando produtos...</td></tr></tbody></table></div>
       </section>
     </section>
 
     <section class="pagina" id="produtos">
-      <div class="page-heading"><span class="eyebrow">CATÁLOGO DA CONFEITARIA</span><h2>Produtos</h2><p>Consulte os itens disponíveis e organize seu catálogo.</p></div>
+      <div class="page-heading"><span class="eyebrow">CATÁLOGO DA CONFEITARIA</span><h2>Produtos</h2><p>Cadastre e mantenha as informações exibidas no site.</p></div>
       <section class="panel">
-        <div class="panel-heading"><div><h3>Novo produto</h3><p>Preencha os dados para cadastrar um item.</p></div></div>
+        <div class="panel-heading"><div><h3 id="titulo-formulario">Adicionar produto</h3><p>Preencha os dados do produto.</p></div></div>
         <form id="form-produto">
+          <input id="produto-id" type="hidden">
           <div class="form-grid">
-            <div class="field"><label for="nome">Nome do produto</label><input type="text" id="nome" placeholder="Ex.: Bolo de chocolate" required></div>
-            <div class="field"><label for="categoria">Categoria</label><select id="categoria" required><option value="">Selecione</option><option>Bolos decorados</option><option>Cupcakes</option><option>Brownies</option><option>Donuts</option><option>Tortas artesanais</option><option>Sobremesas especiais</option></select></div>
-            <div class="field"><label for="preco">Preço (R$)</label><input type="number" id="preco" min="0" step="0.01" placeholder="Ex.: 45,00" required></div>
+            <div class="field"><label for="nome">Nome</label><input id="nome" maxlength="160" required></div>
+            <div class="field"><label for="categoria">Categoria</label><input id="categoria" maxlength="100" required placeholder="Ex.: Bolos"></div>
+            <div class="field"><label for="preco">Preço (R$)</label><input id="preco" type="number" min="0" step="0.01" required></div>
+            <div class="field"><label for="imagem">Caminho ou URL da imagem</label><input id="imagem" placeholder="/imagens/bolo.jpg"></div>
+            <div class="field field-wide"><label for="descricao">Descrição</label><input id="descricao" maxlength="1000" placeholder="Uma breve descrição do produto"></div>
           </div>
-          <button type="submit" class="button">Adicionar produto <span>+</span></button>
+          <label class="opcao-extra"><input id="ativo" type="checkbox" checked> Exibir no catálogo público</label>
+          <div class="form-actions">
+            <button class="button" id="salvar-produto" type="submit">Cadastrar produto</button>
+            <button class="button button-light" id="cancelar-edicao" type="button" hidden>Cancelar edição</button>
+          </div>
           <p id="mensagem" class="mensagem" role="status"></p>
         </form>
       </section>
-      <section class="panel">
-        <div class="panel-heading"><div><h3>Produtos cadastrados</h3><p>Lista retornada atualmente pela API.</p></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Categoria</th><th>Preço</th><th>Situação</th></tr></thead><tbody id="tabela-produtos"><tr><td colspan="4" class="table-loading">Carregando produtos...</td></tr></tbody></table></div>
-      </section>
-    </section>
 
-    <section class="pagina" id="encomendas">
-      <div class="page-heading"><span class="eyebrow">PEDIDOS DOS CLIENTES</span><h2>Encomendas</h2><p>Acompanhe as solicitações e o andamento dos pedidos.</p></div>
       <section class="panel">
-        <div class="panel-heading"><div><h3>Encomendas recentes</h3><p>Registros demonstrativos cadastrados na interface.</p></div><span class="record-count">3 registros</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Produto</th><th>Data</th><th>Status</th></tr></thead><tbody id="tabela-encomendas">
-          <tr><td><strong>Mariana Silva</strong></td><td>Bolo de aniversário</td><td>20/11/2026</td><td><span class="status pendente">Pendente</span></td></tr>
-          <tr><td><strong>Lucas Oliveira</strong></td><td>Caixa de brownies</td><td>21/11/2026</td><td><span class="status confirmado">Confirmada</span></td></tr>
-          <tr><td><strong>Ana Clara</strong></td><td>Cupcakes</td><td>23/11/2026</td><td><span class="status pendente">Pendente</span></td></tr>
-        </tbody></table></div>
+        <div class="panel-heading"><div><h3>Todos os produtos</h3><p>Edite, oculte, reative ou exclua produtos.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="tabela-produtos"><tr><td colspan="5" class="table-loading">Carregando produtos...</td></tr></tbody></table></div>
       </section>
     </section>
     <footer class="page-footer">Cristiane Fernandes Confeitaria <span>•</span> Painel administrativo</footer>
