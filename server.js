@@ -9,6 +9,10 @@ const PORT = Number(process.env.PORT) || 3000;
 const publicDir = path.join(__dirname, "public");
 const privateDir = path.join(__dirname, "private");
 
+if (!process.env.SESSION_SECRET) {
+  throw new Error("Defina SESSION_SECRET nas variáveis de ambiente.");
+}
+
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined
