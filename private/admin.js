@@ -52,11 +52,25 @@ async function carregarProdutos() {
   }
 }
 
-document.getElementById("form-produto").addEventListener("submit", (evento) => {
+document.getElementById("sair-admin").addEventListener("click", async (evento) => { evento.preventDefault(); await fetch("/api/admin/logout", { method: "POST" }); window.location.href = "/admin-login.html"; });
+
+fetch("/api/admin/me").then(r => { if (!r.ok) window.location.href = "/admin-login.html"; return r.json(); }).then(d => { const nome = document.querySelector(".admin-profile strong"); if (nome && d.admin) nome.textContent = d.admin.nome; });
+
+document.getElementById("form-produto").addEventListener("submit", async (evento) => {
   evento.preventDefault();
   const mensagem = document.getElementById("mensagem");
-  mensagem.textContent = "O formulário está pronto visualmente, mas a API atual ainda não possui cadastro de produtos.";
-  mensagem.style.color = "#a87530";
+  const botao = evento.currentTarget.querySelector("button[type=submit]");
+  botao.disabled = true;
+  try {
+    const resposta = await fetch("/api/produtos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nome: document.getElementById("nome").value, categoria: document.getElementById("categoria").value, preco: document.getElementById("preco").value }) });
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.mensagem || "Não foi possível cadastrar.");
+    mensagem.textContent = "Produto cadastrado com sucesso.";
+    mensagem.style.color = "#64804e";
+    evento.currentTarget.reset();
+    carregarProdutos();
+  } catch (erro) { mensagem.textContent = erro.message; mensagem.style.color = "#a34f3f"; }
+  finally { botao.disabled = false; }
 });
 
 carregarProdutos();
