@@ -25,27 +25,6 @@
     </form>
     <a class="voltar" href="/index.html">← Voltar ao site</a>
   </main>
-  <script>
-    document.getElementById("form-login").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const mensagem = document.getElementById("mensagem");
-      mensagem.textContent = "Verificando acesso...";
-      try {
-        const resposta = await fetch("/api/admin/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: document.getElementById("email").value,
-            senha: document.getElementById("senha").value
-          })
-        });
-        const dados = await resposta.json();
-        if (!resposta.ok) throw new Error(dados.mensagem || "Não foi possível entrar.");
-        window.location.href = "/painel-admin";
-      } catch (erro) {
-        mensagem.textContent = erro.message;
-      }
-    });
-  </script>
+  <script src="/public/js/admin-login.js" defer></script>
 </body>
 </html>
