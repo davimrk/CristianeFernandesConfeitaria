@@ -56,7 +56,7 @@ async function cadastrarProduto(produto) {
 
 async function atualizarProduto(id, produto) {
     const resultado = await consultar(
-        "UPDATE produtos SET nome = ?, categoria = ?, descricao = ?, preco = ?, imagem = ?, ativo = ? WHERE id = ?",
+        "UPDATE produtos SET nome = ?, categoria = ?, descricao = ?, preco = ?, imagem = ?, ativo = ?, atualizado_em = CURRENT_TIMESTAMP WHERE id = ?",
         [produto.nome, produto.categoria, produto.descricao, produto.preco, produto.imagem, produto.ativo ? 1 : 0, id]
     );
     return resultado.affectedRows;
