@@ -45,6 +45,8 @@ function validarProduto(dados) {
 
 app.get("/api/status", (req, res) => res.json({ online: true }));
 
+app.get("/api/admin/login", (req, res) => res.redirect("/admin-login.html"));
+
 app.post("/api/admin/login", async (req, res) => {
   try {
     const { email, senha } = req.body || {};
@@ -101,8 +103,18 @@ app.post("/api/admin/logout", (req, res) => {
   res.json({sucesso: true})
 });
 
-app.get("/api/admin/me", exigirAdmin, (req, res) => {
-  res.json({ admin: req.session.admin });
+app.get("/api/admin/me", exigirAdmin, async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      "SELECT id, nome, email FROM admins WHERE id = $1 AND ativo = TRUE",
+      [req.admin.id]
+    );
+    if (!rows.length) return res.status(401).json({ mensagem: "Não autorizado." });
+    res.json({ admin: rows[0] });
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ mensagem: "Não foi possível verificar o acesso." });
+  }
 });
 
 app.get("/api/produtos", exigirAdmin, async (req, res) => {
