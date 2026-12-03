@@ -62,7 +62,7 @@ function validarProduto(dados = {}) {
   const preco = Number(dados.preco);
 
   if (!nome || !categoria || !Number.isFinite(preco) || preco < 0) return null;
-  if (imagem && !/^(https?:\\/\\/|\\/)/i.test(imagem)) return null;
+  if (imagem && !/^(https?:\/\/|\/)/i.test(imagem)) return null;
 
   return { nome, categoria, descricao, imagem, preco, ativo: dados.ativo !== false };
 }
