@@ -17,7 +17,8 @@ formLogin.addEventListener("submit", async (evento) => {
     const resposta = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, senha })
+      body: JSON.stringify({ email, senha }),
+      signal: AbortSignal.timeout(15000)
     });
 
     const dados = await resposta.json();
@@ -28,7 +29,9 @@ formLogin.addEventListener("submit", async (evento) => {
 
     location.href = "/painel-admin";
   } catch (erro) {
-    mensagem.textContent = erro.message;
+    mensagem.textContent = erro.name === "TimeoutError"
+      ? "O servidor demorou para responder. Verifique a conexão com o banco de dados."
+      : erro.message;
   } finally {
     botao.disabled = false;
   }
