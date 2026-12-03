@@ -3,7 +3,7 @@ require("dotenv").config();
 const express = require("express");
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
+const jwt = require("jsonwebtoken"); //1
 const cookieParser = require("cookie-parser");
 const path = require("path");
 
