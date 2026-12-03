@@ -1487,3 +1487,103 @@ input, select, textarea, button { max-width: 100%; }
     gap: 7px;
   }
 }
+
+
+/* Quem está por trás de tudo */
+.owner-section {
+  background: #fffaf6;
+  padding-block: clamp(64px, 8vw, 108px);
+}
+.owner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(38px, 7vw, 92px);
+}
+.owner-photo-wrap {
+  position: relative;
+  min-width: 0;
+  padding: 0 0 34px 28px;
+}
+.owner-photo-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 26px 28px 0 0;
+  background: #ead2c0;
+}
+.owner-photo-wrap img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(360px, 43vw, 540px);
+  object-fit: cover;
+  object-position: center;
+  border-radius: 48% 48% 8px 8px;
+}
+.owner-photo-wrap > span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 12px 16px;
+  background: var(--marrom);
+  color: #fff4ec;
+  font-size: 9px;
+  letter-spacing: 1.4px;
+}
+.owner-copy {
+  max-width: 520px;
+}
+.owner-copy .impact-label {
+  display: inline-block;
+  margin-bottom: 22px;
+}
+.owner-copy h2 {
+  margin: 0 0 24px;
+  color: var(--marrom);
+  text-align: left;
+  font: 400 clamp(44px, 5vw, 66px)/1.02 var(--fonte-destaque);
+}
+.owner-copy h2 em {
+  color: var(--terracota);
+  font-style: normal;
+}
+.owner-copy p {
+  margin: 0 0 17px;
+  color: #786c64;
+  font-size: 15px;
+  line-height: 1.9;
+}
+.owner-signature {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--terracota);
+  font: 400 35px/1.2 var(--fonte-destaque);
+}
+@media (max-width: 720px) {
+  .owner-grid {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .owner-photo-wrap {
+    max-width: 520px;
+    margin-inline: auto;
+    padding-left: 18px;
+  }
+  .owner-photo-wrap img {
+    height: min(112vw, 470px);
+  }
+  .owner-copy {
+    max-width: none;
+  }
+}
+@media (max-width: 420px) {
+  .owner-photo-wrap {
+    padding-left: 12px;
+    padding-bottom: 28px;
+  }
+  .owner-photo-wrap > span {
+    font-size: 8px;
+    padding: 10px 12px;
+  }
+}
