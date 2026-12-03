@@ -45,7 +45,19 @@ function validarProduto(dados) {
   return { nome, categoria, descricao, imagem, preco, ativo: dados.ativo !== false };
 }
 
-app.get("/api/status", (req, res) => res.json({ online: true }));
+app.get("/api/status", async (req, res) => {
+    try {
+        await pool.query("SELECT 1");
+        res.json({ online: true, banco: "conectado" });
+    } catch (erro) {
+        console.error("Erro no banco:", erro);
+        res.status(500).json({
+            online: true,
+            banco: "erro",
+            mensagem: erro.message
+        });
+    }
+});
 
 app.get("/api/admin/login", (req, res) => res.redirect("/admin-login.html"));
 
@@ -96,13 +108,13 @@ app.post("/api/admin/login", async (req, res) => {
 });
 
 app.post("/api/admin/logout", (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-  })
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+    });
 
-  res.json({sucesso: true})
+    res.json({ sucesso: true });
 });
 
 app.get("/api/admin/me", exigirAdmin, async (req, res) => {
