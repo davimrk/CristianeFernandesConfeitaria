@@ -13,7 +13,9 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_SSL === "true"
     ? { rejectUnauthorized: false }
-    : undefined
+    : undefined,
+  connectionTimeoutMillis: 10000,
+  query_timeout: 12000
 });
 
 app.use(express.json());
