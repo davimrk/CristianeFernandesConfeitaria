@@ -308,3 +308,24 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Responsividade complementar do configurador */
+.montagem-grid, .montagem-form, .resumo-coluna, .montagem-painel { min-width: 0; }
+.campos-duplos > *, .opcoes-check label { min-width: 0; overflow-wrap: anywhere; }
+.campo input, .campo select, .campo textarea { min-width: 0; }
+.resumo-valor { flex-wrap: wrap; }
+.item-carrinho h4, .item-carrinho p { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .montagem-grid { grid-template-columns: minmax(0, 1fr); }
+  .resumo-coluna { position: static; }
+}
+@media (max-width: 520px) {
+  .montagem-painel { padding: 19px 15px; border-radius: 15px; }
+  .campos-duplos, .opcoes-check { grid-template-columns: minmax(0, 1fr); }
+  .opcoes-check { max-height: 260px; }
+  .montar-hero { min-height: 360px; }
+  .montar-hero .hero-content { padding-block: 45px; }
+  .resumo-valor strong { font-size: 20px; white-space: normal; }
+  .carrinho-topo { align-items: flex-start; }
+}
