@@ -452,3 +452,29 @@
 .produto-catalogo h3 { margin-bottom: 7px; color: var(--texto, #59402f); }
 .produto-catalogo p { min-height: 42px; margin-bottom: 12px; color: var(--muted, #927d6d); font-size: 14px; }
 .produto-catalogo strong { color: var(--terracota, #e98762); }
+
+
+/* Responsividade complementar do catálogo */
+.produtos-dinamicos, .catalogo-secao, .catalogo-painel, .produto-catalogo { min-width: 0; }
+.grade-produtos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.catalogo-tabelas { min-width: 0; }
+.tabela-rolagem { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabela-rolagem table { min-width: 560px; }
+.catalogo-painel { overflow: hidden; }
+@media (max-width: 760px) {
+  .catalogo-intro { padding-block: 54px; }
+  .catalogo-intro h1 { font-size: clamp(38px, 11vw, 54px); }
+  .catalogo-intro p { max-width: 100%; font-size: 14px; line-height: 1.65; }
+  .catalogo-intro-acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+  .catalogo-intro-acoes .button { flex: 1 1 190px; }
+  .catalogo-tabelas, .catalogo-salgado-grid, .pedido-grid { grid-template-columns: minmax(0, 1fr); }
+  .catalogo-observacoes { padding: 20px; }
+}
+@media (max-width: 520px) {
+  .catalogo-painel { padding: 17px 12px; }
+  .catalogo-painel h3 { font-size: 22px; }
+  .catalogo-painel td, .catalogo-painel th { padding: 10px 8px; font-size: 10px; }
+  .grade-produtos { grid-template-columns: 1fr; gap: 15px; }
+  .produto-catalogo img { height: 220px; }
+  .catalogo-observacoes ul { padding-left: 18px; }
+}
