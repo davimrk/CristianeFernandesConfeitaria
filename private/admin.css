@@ -121,3 +121,50 @@ tbody tr:hover { background: #fff5ed; }
 .status-cell.ativo { color: #64804e; }
 .status-cell.inativo { color: #a34f3f; }
 @media (max-width: 620px) { .form-grid { grid-template-columns: 1fr; } .field-wide { grid-column: auto; } }
+
+
+/* Ajustes finais para telas pequenas e médias */
+html, body { min-width: 320px; overflow-x: hidden; }
+.main-content, .panel, .table-wrap, .form-grid, .field { min-width: 0; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap table { min-width: 620px; }
+.impact-label {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 9px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--terracota);
+  background: var(--marrom);
+  color: #fffaf6;
+  font: 800 10px/1.35 var(--fonte-nav);
+  letter-spacing: 1.2px;
+  overflow-wrap: anywhere;
+}
+.topbar-title > .eyebrow { display: inline-block; }
+@media (max-width: 850px) {
+  .sidebar { width: 205px; }
+  .main-content { width: calc(100% - 205px); margin-left: 205px; padding-inline: 18px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-card:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .sidebar { position: relative; }
+  .main-content { width: 100%; margin: 0; padding: 18px 13px; }
+  .topbar { flex-wrap: wrap; align-items: flex-start; }
+  .topbar-title h1 { font-size: 30px; }
+  .welcome { min-height: 0; padding: 25px 19px; }
+  .welcome h2 { font-size: clamp(34px, 10vw, 42px); }
+  .welcome-art { right: -25px; opacity: .18; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .stat-card:last-child { grid-column: auto; }
+  .panel { padding: 15px 12px; }
+  .panel-heading { align-items: stretch; }
+  .panel-heading .button { width: 100%; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .field-wide { grid-column: auto; }
+  .form-actions { flex-direction: column; }
+  .form-actions .button { width: 100%; }
+  .navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu-link { justify-content: flex-start; }
+}
