@@ -9,17 +9,31 @@ const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const DATABASE_URL = process.env.DATABASE_URL || process.env.DB_URL;
+const DB_HOST = process.env.DB_HOST;
+const DB_PORT = Number(process.env.DB_PORT || 26072);
+const DB_NAME = process.env.DB_NAME || "defaultdb";
+const DB_USER = process.env.DB_USER;
+const DB_PASSWORD = process.env.DB_PASSWORD;
+const DB_SSL = process.env.DB_SSL !== "false";
 const JWT_SECRET = process.env.JWT_SECRET;
 const production = process.env.NODE_ENV === "production";
 
-if (!DATABASE_URL) throw new Error("DATABASE_URL não foi definida no arquivo .env.");
+if (!DB_HOST || !DB_USER || !DB_PASSWORD) {
+  throw new Error("Configure DB_HOST, DB_USER e DB_PASSWORD no arquivo .env.");
+}
+if (!Number.isInteger(DB_PORT) || DB_PORT < 1 || DB_PORT > 65535) {
+  throw new Error("DB_PORT inválida no arquivo .env.");
+}
 if (!JWT_SECRET) throw new Error("JWT_SECRET não foi definida no arquivo .env.");
 
 const pool = new Pool({
-  connectionString: DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
-  connectionTimeoutMillis: 10000,
+  host: DB_HOST,
+  port: DB_PORT,
+  database: DB_NAME,
+  user: DB_USER,
+  password: DB_PASSWORD,
+  ssl: DB_SSL ? { rejectUnauthorized: false } : false,
+  connectionTimeoutMillis: 15000,
   statement_timeout: 15000,
   query_timeout: 15000,
   idleTimeoutMillis: 30000,
