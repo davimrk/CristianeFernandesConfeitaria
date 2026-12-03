@@ -33,17 +33,53 @@ if (!JWT_SECRET) {
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
-function exigirAdmin(req, res, next) {
+async function exigirAdmin(req, res, next) {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  res.setHeader("Pragma", "no-cache");
+
   try {
     const token = req.cookies?.token;
+
     if (!token) {
+      if (req.path === "/painel-admin") {
+        return res.redirect("/admin-login.html");
+      }
       return res.status(401).json({ mensagem: "Faça login para continuar." });
     }
 
-    req.admin = jwt.verify(token, JWT_SECRET);
+    const sessao = jwt.verify(token, JWT_SECRET);
+    const admin = await buscarAdminId(sessao.id);
+
+    if (!admin || !admin.ativo) {
+      res.clearCookie("token", {
+        httpOnly: true,
+        secure: production,
+        sameSite: "lax",
+        path: "/",
+      });
+
+      if (req.path === "/painel-admin") {
+        return res.redirect("/admin-login.html");
+      }
+      return res.status(401).json({
+        mensagem: "Acesso administrativo não autorizado. Faça login novamente.",
+      });
+    }
+
+    req.admin = { id: admin.id, nome: admin.nome, email: admin.email };
     next();
   } catch {
-    res.status(401).json({ mensagem: "Sessão inválida ou expirada." });
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: production,
+      sameSite: "lax",
+      path: "/",
+    });
+
+    if (req.path === "/painel-admin") {
+      return res.redirect("/admin-login.html");
+    }
+    return res.status(401).json({ mensagem: "Sessão inválida ou expirada." });
   }
 }
 
