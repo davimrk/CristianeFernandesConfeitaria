@@ -1,31 +1,28 @@
 const mysql = require("mysql2/promise");
 
-const DB_SSL = process.env.DB_SSL === "true";
 
-if (DB_SSL && !process.env.DB_CA) {
+if (!process.env.DB_CA) {
     throw new Error("DB_CA não foi definida no arquivo .env.");
 }
 
 const db = mysql.createPool({
     host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT || 3306),
+    port: Number(process.env.DB_PORT),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME || "defaultdb",
-    ssl: DB_SSL
-        ? {
-            ca: process.env.DB_CA.replace(/\\n/g, "\n"),
+    ssl:  {
+            ca: process.env.DB_CA.replace(/\\n/g, "\n").trim(),
             rejectUnauthorized: true
-        }
-        : undefined,
+        },
     waitForConnections: true,
     connectionLimit: 5,
     queueLimit: 0,
-    connectTimeout: 15000,
+    connectTimeout: 30000,
     decimalNumbers: true
 });
-
 async function consultar(sql, valores = []) {
+    console.log("oi")
     const [dados] = await db.execute(sql, valores);
     return dados;
 }
