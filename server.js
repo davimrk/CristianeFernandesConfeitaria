@@ -3,118 +3,108 @@ require("dotenv").config();
 const express = require("express");
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken"); //1
+const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 const path = require("path");
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+const DATABASE_URL = process.env.DATABASE_URL || process.env.DB_URL;
+const JWT_SECRET = process.env.JWT_SECRET;
+const production = process.env.NODE_ENV === "production";
+
+if (!DATABASE_URL) throw new Error("DATABASE_URL não foi definida no arquivo .env.");
+if (!JWT_SECRET) throw new Error("JWT_SECRET não foi definida no arquivo .env.");
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_SSL === "true"
-    ? { rejectUnauthorized: false }
-    : undefined,
+  connectionString: DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
   connectionTimeoutMillis: 10000,
-  query_timeout: 12000
+  statement_timeout: 15000,
+  query_timeout: 15000,
+  idleTimeoutMillis: 30000,
+  max: 5
 });
 
-app.use(express.json());
+pool.on("error", (erro) => console.error("Erro inesperado no PostgreSQL:", erro.message));
+
+app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
 function exigirAdmin(req, res, next) {
   try {
-    req.admin = jwt.verify(req.cookies.token, process.env.JWT_SECRET);
+    const token = req.cookies?.token;
+    if (!token) return res.status(401).json({ mensagem: "Faça login para continuar." });
+    req.admin = jwt.verify(token, JWT_SECRET);
     next();
   } catch {
-    res.status(401).json({ erro: "Não autorizado." });
+    res.status(401).json({ mensagem: "Sessão inválida ou expirada." });
   }
 }
 
-function validarProduto(dados) {
+function validarProduto(dados = {}) {
   const nome = typeof dados.nome === "string" ? dados.nome.trim() : "";
   const categoria = typeof dados.categoria === "string" ? dados.categoria.trim() : "";
   const descricao = typeof dados.descricao === "string" ? dados.descricao.trim() : "";
   const imagem = typeof dados.imagem === "string" ? dados.imagem.trim() : "";
   const preco = Number(dados.preco);
-  const imagemValida = !imagem || /^(https?:\/\/|\/)/i.test(imagem);
 
-  if (!nome || !categoria || !Number.isFinite(preco) || preco < 0 || !imagemValida) {
-    return null;
-  }
+  if (!nome || !categoria || !Number.isFinite(preco) || preco < 0) return null;
+  if (imagem && !/^(https?:\/\/|\/)/i.test(imagem)) return null;
 
   return { nome, categoria, descricao, imagem, preco, ativo: dados.ativo !== false };
 }
 
 app.get("/api/status", async (req, res) => {
-    try {
-        await pool.query("SELECT 1");
-        res.json({ online: true, banco: "conectado" });
-    } catch (erro) {
-        console.error("Erro no banco:", erro);
-        res.status(500).json({
-            online: true,
-            banco: "erro",
-            mensagem: erro.message
-        });
-    }
+  try {
+    await pool.query("SELECT 1");
+    res.json({ online: true, banco: "conectado" });
+  } catch (erro) {
+    console.error("PostgreSQL:", erro);
+    res.status(503).json({ online: true, banco: "erro", mensagem: erro.message });
+  }
 });
-
-app.get("/api/admin/login", (req, res) => res.redirect("/admin-login.html"));
 
 app.post("/api/admin/login", async (req, res) => {
   try {
-    const { email, senha } = req.body || {};
+    const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+    const senha = typeof req.body?.senha === "string" ? req.body.senha : "";
+    if (!email || !senha) return res.status(400).json({ mensagem: "Informe e-mail e senha." });
 
-    if (!email?.trim() || !senha) {
-      return res.status(400).json({ mensagem: "Informe e-mail e senha." });
-    }
-
-    const resultado = await pool.query(
-      "SELECT id, nome, email, senha_hash FROM admins WHERE lower(email) = lower($1) AND ativo = TRUE",
-      [email.trim()]
+    const { rows } = await pool.query(
+      "SELECT id, nome, email, senha_hash FROM admins WHERE lower(email) = lower($1) AND ativo = TRUE LIMIT 1",
+      [email]
     );
-
-    const admin = resultado.rows[0];
+    const admin = rows[0];
 
     if (!admin || !(await bcrypt.compare(senha, admin.senha_hash))) {
       return res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
     }
 
-    const token = jwt.sign(
-      { id: admin.id },
-      process.env.JWT_SECRET,
-      { expiresIn: "8h" }
-    );
-
+    const token = jwt.sign({ id: admin.id }, JWT_SECRET, { expiresIn: "8h" });
     res.cookie("token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 8 * 60 * 60 * 1000
+      secure: production,
+      sameSite: "lax",
+      maxAge: 8 * 60 * 60 * 1000,
+      path: "/"
     });
 
-    res.json({
-      admin: {
-        id: admin.id,
-        nome: admin.nome,
-        email: admin.email
-      }
-    });
-
+    res.json({ admin: { id: admin.id, nome: admin.nome, email: admin.email } });
   } catch (erro) {
-    console.error(erro);
-    res.status(500).json({ mensagem: "Erro ao realizar login." });
+    console.error("Erro no login:", erro);
+    res.status(503).json({ mensagem: "Não foi possível acessar o banco de dados. Confira a conexão com o PostgreSQL." });
   }
 });
 
 app.post("/api/admin/logout", (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-    });
-
-    res.json({ sucesso: true });
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: production,
+    sameSite: "lax",
+    path: "/"
+  });
+  res.json({ sucesso: true });
 });
 
 app.get("/api/admin/me", exigirAdmin, async (req, res) => {
@@ -123,26 +113,28 @@ app.get("/api/admin/me", exigirAdmin, async (req, res) => {
       "SELECT id, nome, email FROM admins WHERE id = $1 AND ativo = TRUE",
       [req.admin.id]
     );
-    if (!rows.length) return res.status(401).json({ mensagem: "Não autorizado." });
+    if (!rows.length) return res.status(401).json({ mensagem: "Administrador não encontrado ou inativo." });
     res.json({ admin: rows[0] });
   } catch (erro) {
-    console.error(erro);
-    res.status(500).json({ mensagem: "Não foi possível verificar o acesso." });
+    console.error("Verificação do administrador:", erro);
+    res.status(503).json({ mensagem: "Não foi possível consultar o administrador." });
   }
 });
 
-app.get("/api/produtos", exigirAdmin, async (req, res) => {
+// Catálogo público: somente produtos ativos.
+app.get("/api/produtos", async (req, res) => {
   try {
     const { rows } = await pool.query(
       "SELECT id, nome, categoria, descricao, preco, imagem FROM produtos WHERE ativo = TRUE ORDER BY nome"
     );
     res.json(rows);
   } catch (erro) {
-    console.error(erro);
-    res.status(500).json({ mensagem: "Não foi possível carregar os produtos." });
+    console.error("Catálogo:", erro);
+    res.status(503).json({ mensagem: "Não foi possível carregar os produtos." });
   }
 });
 
+// Administração: lista todos os produtos, inclusive inativos.
 app.get("/api/admin/produtos", exigirAdmin, async (req, res) => {
   try {
     const { rows } = await pool.query(
@@ -150,14 +142,14 @@ app.get("/api/admin/produtos", exigirAdmin, async (req, res) => {
     );
     res.json(rows);
   } catch (erro) {
-    console.error(erro);
-    res.status(500).json({ mensagem: "Não foi possível carregar os produtos." });
+    console.error("Lista administrativa:", erro);
+    res.status(503).json({ mensagem: "Não foi possível carregar os produtos." });
   }
 });
 
 app.post("/api/produtos", exigirAdmin, async (req, res) => {
-  const produto = validarProduto(req.body || {});
-  if (!produto) return res.status(400).json({ mensagem: "Confira os dados do produto." });
+  const produto = validarProduto(req.body);
+  if (!produto) return res.status(400).json({ mensagem: "Confira nome, categoria e preço." });
 
   try {
     const { rows } = await pool.query(
@@ -166,36 +158,36 @@ app.post("/api/produtos", exigirAdmin, async (req, res) => {
     );
     res.status(201).json(rows[0]);
   } catch (erro) {
-    console.error(erro);
-    res.status(500).json({ mensagem: "Não foi possível cadastrar o produto." });
+    console.error("Cadastro de produto:", erro);
+    res.status(503).json({ mensagem: "Não foi possível salvar o produto no banco." });
   }
 });
 
 app.put("/api/produtos/:id", exigirAdmin, async (req, res) => {
-  const produto = validarProduto(req.body || {});
-  if (!produto) return res.status(400).json({ mensagem: "Confira os dados do produto." });
+  const produto = validarProduto(req.body);
+  if (!produto) return res.status(400).json({ mensagem: "Confira nome, categoria e preço." });
 
   try {
     const { rows } = await pool.query(
-      "UPDATE produtos SET nome = $1, categoria = $2, descricao = $3, preco = $4, imagem = $5, ativo = $6, atualizado_em = NOW() WHERE id = $7 RETURNING *",
+      "UPDATE produtos SET nome=$1, categoria=$2, descricao=$3, preco=$4, imagem=$5, ativo=$6, atualizado_em=NOW() WHERE id=$7 RETURNING *",
       [produto.nome, produto.categoria, produto.descricao, produto.preco, produto.imagem, produto.ativo, req.params.id]
     );
     if (!rows.length) return res.status(404).json({ mensagem: "Produto não encontrado." });
     res.json(rows[0]);
   } catch (erro) {
-    console.error(erro);
-    res.status(500).json({ mensagem: "Não foi possível atualizar o produto." });
+    console.error("Edição de produto:", erro);
+    res.status(503).json({ mensagem: "Não foi possível atualizar o produto." });
   }
 });
 
 app.delete("/api/produtos/:id", exigirAdmin, async (req, res) => {
   try {
-    const resultado = await pool.query("DELETE FROM produtos WHERE id = $1", [req.params.id]);
+    const resultado = await pool.query("DELETE FROM produtos WHERE id=$1", [req.params.id]);
     if (!resultado.rowCount) return res.status(404).json({ mensagem: "Produto não encontrado." });
-    res.json({ mensagem: "Produto excluído." });
+    res.json({ sucesso: true });
   } catch (erro) {
-    console.error(erro);
-    res.status(500).json({ mensagem: "Não foi possível excluir o produto." });
+    console.error("Exclusão de produto:", erro);
+    res.status(503).json({ mensagem: "Não foi possível excluir o produto." });
   }
 });
 
@@ -214,7 +206,15 @@ app.use("/carrossel", express.static(path.join(__dirname, "carrossel")));
 app.use(express.static(path.join(__dirname, "public")));
 
 if (require.main === module) {
-  app.listen(process.env.PORT || 3000, () => console.log("Confeitaria online."));
+  app.listen(PORT, "0.0.0.0", async () => {
+    console.log(`Servidor iniciado na porta ${PORT}.`);
+    try {
+      await pool.query("SELECT 1");
+      console.log("PostgreSQL conectado.");
+    } catch (erro) {
+      console.error("Servidor iniciou, mas o PostgreSQL não conectou:", erro.message);
+    }
+  });
 }
 
 module.exports = app;
