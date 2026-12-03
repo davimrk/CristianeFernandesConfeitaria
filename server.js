@@ -217,16 +217,75 @@ app.use("/imagens", express.static(path.join(__dirname, "imagens")));
 app.use("/carrossel", express.static(path.join(__dirname, "carrossel")));
 app.use(express.static(path.join(__dirname, "public")));
 
+async function inicializarBanco() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admins (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      nome VARCHAR(120) NOT NULL,
+      email VARCHAR(180) NOT NULL UNIQUE,
+      senha_hash VARCHAR(255) NOT NULL,
+      ativo TINYINT(1) NOT NULL DEFAULT 1,
+      criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS produtos (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      nome VARCHAR(160) NOT NULL,
+      categoria VARCHAR(100) NOT NULL,
+      descricao TEXT,
+      preco DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+      imagem TEXT,
+      ativo TINYINT(1) NOT NULL DEFAULT 1,
+      criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
+  const nome = process.env.ADMIN_NAME?.trim();
+  const email = process.env.ADMIN_EMAIL?.trim();
+  const senha = process.env.ADMIN_PASSWORD;
+
+  if (!nome || !email || !senha) {
+    console.warn("Tabelas criadas. Configure ADMIN_NAME, ADMIN_EMAIL e ADMIN_PASSWORD no .env para cadastrar o primeiro administrador.");
+    return;
+  }
+
+  const [existentes] = await pool.execute(
+    "SELECT id FROM admins WHERE LOWER(email) = LOWER(?) LIMIT 1",
+    [email]
+  );
+
+  if (existentes.length) {
+    console.log("Administrador inicial já cadastrado; nenhum dado foi alterado.");
+    return;
+  }
+
+  const senhaHash = await bcrypt.hash(senha, 10);
+  await pool.execute(
+    "INSERT INTO admins (nome, email, senha_hash, ativo) VALUES (?, ?, ?, 1)",
+    [nome, email, senhaHash]
+  );
+  console.log("Administrador inicial cadastrado com sucesso.");
+}
+
 if (require.main === module) {
-  app.listen(PORT, "0.0.0.0", async () => {
-    console.log(`Servidor iniciado na porta ${PORT}.`);
+  async function iniciarServidor() {
     try {
+      await inicializarBanco();
       await pool.query("SELECT 1");
       console.log("MySQL conectado.");
+      app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Servidor iniciado na porta ${PORT}.`);
+      });
     } catch (erro) {
-      console.error("Servidor iniciou, mas o MySQL não conectou:", erro.message);
+      console.error("Não foi possível iniciar o servidor:", erro.message);
+      process.exit(1);
     }
-  });
+  }
+
+  iniciarServidor();
 }
 
 module.exports = app;
