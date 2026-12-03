@@ -5,74 +5,71 @@ const form = $("form-produto");
 let produtos = [];
 
 async function requisicao(url, opcoes = {}) {
-  const resposta = await fetch(url, opcoes);
-  const dados = await resposta.json();
-  if (!resposta.ok) throw new Error(dados.mensagem || "Ocorreu um erro.");
+  const resposta = await fetch(url, { credentials: "same-origin", ...opcoes });
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) throw new Error(dados.mensagem || "Não foi possível concluir a operação.");
   return dados;
 }
 
-function dinheiro(valor) {
+function mostrarPagina(id) {
+  document.querySelectorAll(".pagina").forEach((pagina) => {
+    pagina.classList.toggle("active", pagina.id === id);
+  });
+  document.querySelectorAll("[data-pagina]").forEach((botao) => {
+    botao.classList.toggle("active", botao.dataset.pagina === id);
+  });
+}
+
+document.querySelectorAll("[data-pagina]").forEach((botao) => {
+  botao.addEventListener("click", () => mostrarPagina(botao.dataset.pagina));
+});
+
+function formatarPreco(valor) {
   return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-function celula(linha, texto) {
-  const td = document.createElement("td");
-  td.textContent = texto;
-  linha.append(td);
-  return td;
-}
-
-function criarBotao(texto, acao) {
-  const botao = document.createElement("button");
-  botao.type = "button";
-  botao.className = "acao-tabela";
-  botao.textContent = texto;
-  botao.addEventListener("click", acao);
-  return botao;
+function botao(texto, acao) {
+  const elemento = document.createElement("button");
+  elemento.type = "button";
+  elemento.className = "acao-tabela";
+  elemento.textContent = texto;
+  elemento.addEventListener("click", acao);
+  return elemento;
 }
 
 function criarLinha(produto, resumo = false) {
   const linha = document.createElement("tr");
-  const nome = document.createElement("strong");
-  nome.textContent = produto.nome;
-  const colunaNome = document.createElement("td");
-  colunaNome.append(nome);
-  linha.append(colunaNome);
-  celula(linha, produto.categoria);
-  celula(linha, dinheiro(produto.preco));
 
-  const situacao = celula(linha, produto.ativo ? "Ativo" : "Inativo");
-  situacao.className = produto.ativo ? "status-cell ativo" : "status-cell inativo";
+  for (const texto of [produto.nome, produto.categoria, formatarPreco(produto.preco), produto.ativo ? "Ativo" : "Inativo"]) {
+    const celula = document.createElement("td");
+    celula.textContent = texto;
+    linha.append(celula);
+  }
 
   if (!resumo) {
     const acoes = document.createElement("td");
     acoes.append(
-      criarBotao("Editar", () => editarProduto(produto)),
-      criarBotao(produto.ativo ? "Ocultar" : "Ativar", () => alterarStatus(produto))
+      botao("Editar", () => editarProduto(produto)),
+      botao(produto.ativo ? "Ocultar" : "Ativar", () => salvarStatus(produto)),
+      botao("Excluir", () => excluirProduto(produto))
     );
-    acoes.append(criarBotao("Excluir", () => excluirProduto(produto)));
     linha.append(acoes);
   }
+
   return linha;
 }
 
-function atualizarResumo() {
-  $("total-produtos").textContent = produtos.length;
-  $("total-ativos").textContent = produtos.filter((p) => p.ativo).length;
-  $("total-inativos").textContent = produtos.filter((p) => !p.ativo).length;
-}
-
-function mostrarTabela(id, lista, resumo = false) {
+function preencherTabela(id, lista, resumo = false) {
   const corpo = $(id);
   corpo.replaceChildren();
 
   if (!lista.length) {
     const linha = document.createElement("tr");
-    const coluna = document.createElement("td");
-    coluna.colSpan = resumo ? 4 : 5;
-    coluna.className = "table-loading";
-    coluna.textContent = "Nenhum produto cadastrado.";
-    linha.append(coluna);
+    const celula = document.createElement("td");
+    celula.colSpan = resumo ? 4 : 5;
+    celula.className = "table-loading";
+    celula.textContent = "Nenhum produto cadastrado.";
+    linha.append(celula);
     corpo.append(linha);
     return;
   }
@@ -80,95 +77,119 @@ function mostrarTabela(id, lista, resumo = false) {
   lista.forEach((produto) => corpo.append(criarLinha(produto, resumo)));
 }
 
+function atualizarResumo() {
+  $("total-produtos").textContent = produtos.length;
+  $("total-ativos").textContent = produtos.filter((p) => p.ativo).length;
+  $("total-inativos").textContent = produtos.filter((p) => !p.ativo).length;
+  preencherTabela("tabela-inicio", produtos.filter((p) => p.ativo).slice(0, 5), true);
+  preencherTabela("tabela-produtos", produtos);
+}
+
 async function carregarProdutos() {
+  produtos = await requisicao("/api/admin/produtos");
+  atualizarResumo();
+}
+
+function limparFormulario() {
+  form.reset();
+  $("produto-id").value = "";
+  $("ativo").checked = true;
+  $("titulo-formulario").textContent = "Adicionar produto";
+  $("salvar-produto").textContent = "Cadastrar produto";
+  $("cancelar-edicao").hidden = true;
+}
+
+function editarProduto(produto) {
+  $("produto-id").value = produto.id;
+  $("nome").value = produto.nome;
+  $("categoria").value = produto.categoria;
+  $("preco").value = produto.preco;
+  $("imagem").value = produto.imagem || "";
+  $("descricao").value = produto.descricao || "";
+  $("ativo").checked = produto.ativo;
+  $("titulo-formulario").textContent = "Editar produto";
+  $("salvar-produto").textContent = "Salvar alterações";
+  $("cancelar-edicao").hidden = false;
+  $("mensagem").textContent = "";
+  mostrarPagina("produtos");
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function salvarStatus(produto) {
   try {
-    const resposta = await fetch("/api/produtos");
-
-    if (!resposta.ok) {
-      throw new Error("Não foi possível carregar o catálogo.");
-    }
-
-    const produtos = await resposta.json();
-    total.textContent = produtos.length;
-
-    if (!produtos.length) {
-      inicio.innerHTML =
-        '<tr><td colspan="2" class="table-loading">Nenhum produto encontrado.</td></tr>';
-      tabela.innerHTML =
-        '<tr><td colspan="4" class="table-loading">Nenhum produto cadastrado.</td></tr>';
-      return;
-    }
-
-    inicio.innerHTML = produtos
-      .map(
-        (produto) => `
-      <tr><td><strong>${produto.nome}</strong></td><td>${produto.categoria}</td></tr>
-    `,
-      )
-      .join("");
-
-    tabela.innerHTML = produtos
-      .map(
-        (produto) => `
-      <tr><td><strong>${produto.nome}</strong></td><td>${produto.categoria}</td><td>R$ ${Number(produto.preco).toFixed(2).replace(".", ",")}</td><td><span class="status confirmado">Disponível</span></td></tr>
-    `,
-      )
-      .join("");
+    await requisicao(`/api/produtos/${produto.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...produto, ativo: !produto.ativo })
+    });
+    await carregarProdutos();
   } catch (erro) {
-    total.textContent = "—";
-    inicio.innerHTML =
-      '<tr><td colspan="2" class="table-loading">Não foi possível carregar o catálogo.</td></tr>';
-    tabela.innerHTML =
-      '<tr><td colspan="4" class="table-loading">Verifique se o servidor está funcionando.</td></tr>';
+    alert(erro.message);
   }
 }
 
-document
-  .getElementById("sair-admin")
-  .addEventListener("click", async (evento) => {
-    evento.preventDefault();
-    await fetch("/api/admin/logout", { method: "POST" });
-    window.location.href = "/admin-login.html";
-  });
+async function excluirProduto(produto) {
+  if (!confirm(`Excluir o produto "${produto.nome}"?`)) return;
+  try {
+    await requisicao(`/api/produtos/${produto.id}`, { method: "DELETE" });
+    await carregarProdutos();
+  } catch (erro) {
+    alert(erro.message);
+  }
+}
 
-fetch("/api/admin/me")
-  .then((resposta) => {
-    if (!resposta.ok) window.location.href = "/admin-login.html";
-    return resposta.json();
-  })
-  .then((d) => {
-    const nome = document.querySelector(".admin-profile strong");
-    if (nome && d.admin) nome.textContent = d.admin.nome;
-  });
+form.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const id = $("produto-id").value;
+  const botaoSalvar = $("salvar-produto");
+  const mensagem = $("mensagem");
+  botaoSalvar.disabled = true;
+  mensagem.textContent = "Salvando...";
 
-document.getElementById("form-produto").addEventListener("submit", async (evento) => {
-    evento.preventDefault();
-    const mensagem = document.getElementById("mensagem");
-    const botao = evento.currentTarget.querySelector("button[type=submit]");
-    botao.disabled = true;
-    try {
-      const resposta = await fetch("/api/produtos", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nome: document.getElementById("nome").value,
-          categoria: document.getElementById("categoria").value,
-          preco: document.getElementById("preco").value,
-        }),
-      });
-      const dados = await resposta.json();
-      if (!resposta.ok)
-        throw new Error(dados.mensagem || "Não foi possível cadastrar.");
-      mensagem.textContent = "Produto cadastrado com sucesso.";
-      mensagem.style.color = "#64804e";
-      evento.currentTarget.reset();
-      carregarProdutos();
-    } catch (erro) {
-      mensagem.textContent = erro.message;
-      mensagem.style.color = "#a34f3f";
-    } finally {
-      botao.disabled = false;
-    }
-  });
+  const produto = {
+    nome: $("nome").value,
+    categoria: $("categoria").value,
+    preco: $("preco").value,
+    imagem: $("imagem").value,
+    descricao: $("descricao").value,
+    ativo: $("ativo").checked
+  };
 
-carregarProdutos();
+  try {
+    await requisicao(id ? `/api/produtos/${id}` : "/api/produtos", {
+      method: id ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(produto)
+    });
+    limparFormulario();
+    mensagem.textContent = "Produto salvo com sucesso.";
+    await carregarProdutos();
+  } catch (erro) {
+    mensagem.textContent = erro.message;
+  } finally {
+    botaoSalvar.disabled = false;
+  }
+});
+
+$("cancelar-edicao").addEventListener("click", limparFormulario);
+
+$("sair-admin").addEventListener("click", async (evento) => {
+  evento.preventDefault();
+  try {
+    await requisicao("/api/admin/logout", { method: "POST" });
+  } finally {
+    location.href = "/admin-login.html";
+  }
+});
+
+async function iniciarPainel() {
+  try {
+    const dados = await requisicao("/api/admin/me");
+    $("nome-admin").textContent = dados.admin.nome;
+    await carregarProdutos();
+  } catch {
+    location.href = "/admin-login.html";
+  }
+}
+
+iniciarPainel();
