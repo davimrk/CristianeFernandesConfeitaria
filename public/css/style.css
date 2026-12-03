@@ -1326,3 +1326,74 @@ input, select, textarea, button { max-width: 100%; }
   .nav a { padding-inline: 6px; font-size: 9px; }
   .impact-label { font-size: 9px; letter-spacing: 1px; }
 }
+
+
+/* Seção de valores — composição editorial */
+.values-section {
+  background: #fffaf6;
+  position: relative;
+}
+.values-section .section-heading {
+  max-width: 1160px;
+  margin: 0 auto 34px;
+  text-align: left;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #d9c5b5;
+}
+.values-section .section-heading h2 {
+  max-width: 620px;
+  margin: 8px 0 0;
+  font: 400 clamp(42px, 5vw, 58px)/1.02 var(--fonte-destaque);
+}
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 58px;
+  row-gap: 0;
+}
+.values-grid article {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  min-width: 0;
+  padding: 27px 0 30px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #d9c5b5;
+  border-radius: 0;
+}
+.values-grid .value-number {
+  display: block;
+  padding-top: 5px;
+  color: var(--terracota);
+  font: 600 15px/1 var(--fonte-corpo);
+  letter-spacing: 1px;
+}
+.values-grid .value-copy h3 {
+  margin: 0 0 9px;
+  color: var(--marrom);
+  font: 400 clamp(30px, 3vw, 38px)/1 var(--fonte-destaque);
+}
+.values-grid .value-copy p {
+  max-width: 360px;
+  margin: 0;
+  color: #806e60;
+  font-size: 14px;
+  line-height: 1.75;
+}
+@media (max-width: 680px) {
+  .values-section .section-heading {
+    padding-bottom: 18px;
+    margin-bottom: 10px;
+  }
+  .values-grid {
+    grid-template-columns: 1fr;
+  }
+  .values-grid article {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 12px;
+    padding: 22px 0;
+  }
+}
