@@ -2,7 +2,7 @@
   "name": "confeitaria-cristiane-fernandes",
   "version": "1.0.0",
   "private": true,
-  "description": "Site da confeitaria com área administrativa protegida e PostgreSQL",
+  "description": "Site da confeitaria com área administrativa protegida e MySQL",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -14,6 +14,6 @@
     "dotenv": "^18.0.10",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.3",
-    "pg": "^8.16.3"
+    "mysql2": "^3.14.1"
   }
 }
